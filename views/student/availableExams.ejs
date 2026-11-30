@@ -1,0 +1,51 @@
+
+<div class="exam-form-container">
+
+    <div class="page-heading">
+        <div>
+            <h1>Available Examinations</h1>
+            <p>Choose an examination and test your knowledge.</p>
+        </div>
+    </div>
+
+    <% if (exams.length === 0) { %>
+
+        <div class="empty-state">
+            <h3>No exams available</h3>
+            <p>There are currently no published examinations.</p>
+        </div>
+
+    <% } else { %>
+
+        <div class="available-exams-grid">
+
+            <% exams.forEach(exam => { %>
+
+                <div class="question-card">
+
+                    <h3><%= exam.title %></h3>
+
+                    <p><%= exam.subject %></p>
+
+                    <div class="exam-info">
+                        <p>Duration: <%= exam.duration %> minutes</p>
+                        <p>Questions: <%= exam.questions.length %></p>
+                        <p>Total Marks: <%= exam.totalMarks %></p>
+                    </div>
+
+                    <a
+                        href="/student/exams/<%= exam._id %>"
+                        class="back-btn"
+                    >
+                        View Exam
+                    </a>
+
+                </div>
+
+            <% }) %>
+
+        </div>
+
+    <% } %>
+
+</div>

@@ -1,0 +1,57 @@
+
+<div class="exam-form-container">
+
+    <div class="page-heading">
+        <div>
+            <h1><%= attempt.exam.title %></h1>
+            <p><%= attempt.exam.subject %></p>
+        </div>
+
+        <div class="exam-timer">
+            Time: <span id="timer">Loading...</span>
+        </div>
+    </div>
+
+    <form id="attemptForm">
+
+        <% attempt.exam.questions.forEach((question, index) => { %>
+
+            <div class="question-card">
+
+                <h3>
+                    Question <%= index + 1 %>
+                </h3>
+
+                <p><strong><%= question.questionText %></strong></p>
+
+                <div class="exam-options">
+
+                    <% question.options.forEach((option, optionIndex) => { %>
+
+                        <label class="exam-option">
+
+                            <input
+                                type="radio"
+                                name="question_<%= question._id %>"
+                                value="<%= optionIndex %>"
+                            >
+
+                            <%= option %>
+
+                        </label>
+
+                    <% }) %>
+
+                </div>
+
+            </div>
+
+        <% }) %>
+
+        <button type="button" class="publish-btn">
+            Submit Examination
+        </button>
+
+    </form>
+
+</div>

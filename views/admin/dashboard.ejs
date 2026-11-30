@@ -1,0 +1,110 @@
+
+<div class="admin-layout">
+
+    <!-- Sidebar -->
+    <aside class="admin-sidebar">
+
+        <h2>ExamPortal</h2>
+
+        <nav>
+            <a href="/admin/dashboard" class="active">
+                Dashboard
+            </a>
+
+            <a href="/admin/exams">
+                Manage Exams
+            </a>
+
+            <a href="/admin/students">
+                Students
+            </a>
+
+            <a href="/admin/results">
+                Results
+            </a>
+        </nav>
+
+        <form action="/logout" method="POST">
+            <button type="submit" class="logout-btn">
+                Logout
+            </button>
+        </form>
+
+    </aside>
+
+
+    <!-- Main Content -->
+    <main class="admin-content">
+
+        <header class="admin-topbar">
+            <div>
+                <h1>Dashboard</h1>
+                <p>Welcome back, <%= user.name %>!</p>
+            </div>
+
+            <div class="admin-profile">
+                <span>Admin</span>
+            </div>
+        </header>
+
+
+        <!-- Statistics -->
+        <section class="admin-stats">
+
+            <div class="admin-stat-card">
+                <h3>Total Students</h3>
+                <p>0</p>
+            </div>
+
+            <div class="admin-stat-card">
+                <h3>Total Exams</h3>
+                <p>0</p>
+            </div>
+
+            <div class="admin-stat-card">
+                <h3>Published Exams</h3>
+                <p>0</p>
+            </div>
+
+            <div class="admin-stat-card">
+                <h3>Total Attempts</h3>
+                <p>0</p>
+            </div>
+
+        </section>
+
+
+        <!-- Quick Actions -->
+        <section class="quick-actions">
+
+            <h2>Quick Actions</h2>
+
+            <div class="action-grid">
+
+                <a href="/admin/exams/create" class="action-card">
+                    <h3>Create New Exam</h3>
+                    <p>Create an examination for students.</p>
+                </a>
+
+                <a href="/admin/exams" class="action-card">
+                    <h3>Manage Exams</h3>
+                    <p>View and manage existing exams.</p>
+                </a>
+
+                <a href="/admin/students" class="action-card">
+                    <h3>Manage Students</h3>
+                    <p>View registered students.</p>
+                </a>
+
+                <a href="/admin/results" class="action-card">
+                    <h3>View Results</h3>
+                    <p>Check student examination results.</p>
+                </a>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>

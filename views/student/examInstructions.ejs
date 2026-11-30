@@ -1,0 +1,54 @@
+
+<div class="exam-form-container">
+
+    <div class="page-heading">
+        <div>
+            <h1>Exam Instructions</h1>
+            <p>Please read the examination details carefully.</p>
+        </div>
+
+        <a href="/student/exams" class="back-btn">
+            Back to Exams
+        </a>
+    </div>
+
+    <div class="question-card">
+
+        <h2><%= exam.title %></h2>
+
+        <p><strong>Subject:</strong> <%= exam.subject %></p>
+
+        <p><strong>Duration:</strong> <%= exam.duration %> minutes</p>
+
+        <p><strong>Total Questions:</strong> <%= exam.questions.length %></p>
+
+        <p><strong>Total Marks:</strong> <%= exam.totalMarks %></p>
+
+        <% if (exam.description) { %>
+            <p><strong>Description:</strong> <%= exam.description %></p>
+        <% } %>
+
+    </div>
+
+    <div class="question-card">
+
+        <h2>Important Instructions</h2>
+
+        <ul class="exam-instructions-list">
+            <li>Read each question carefully.</li>
+            <li>Select only one option for each question.</li>
+            <li>Each question has four options.</li>
+            <li>Complete the examination within the given time.</li>
+            <li>Do not refresh or close the examination page while attempting.</li>
+            <li>Submit your answers before the timer expires.</li>
+        </ul>
+
+        <form action="/student/exams/<%= exam._id %>/start" method="POST">
+            <button type="submit" class="publish-btn">
+                Start Examination
+            </button>
+        </form>
+
+    </div>
+
+</div>

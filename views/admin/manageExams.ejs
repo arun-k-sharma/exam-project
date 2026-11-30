@@ -1,0 +1,70 @@
+
+<div class="exam-form-container">
+
+    <div class="page-heading">
+        <div>
+            <h1>Manage Exams</h1>
+            <p>Create and manage your examinations.</p>
+        </div>
+
+        <a href="/admin/exams/create" class="back-btn">
+            + Create Exam
+        </a>
+    </div>
+
+    <% if (exams.length === 0) { %>
+
+        <div class="empty-state">
+            <h3>No examinations yet</h3>
+            <p>Create your first examination to get started.</p>
+        </div>
+
+    <% } else { %>
+
+        <% exams.forEach(exam => { %>
+
+            <div class="question-card">
+
+                <h3><%= exam.title %></h3>
+                <p><%= exam.subject %></p>
+
+                <p>Duration: <%= exam.duration %> minutes</p>
+                <p>Questions: <%= exam.questions.length %></p>
+                <p>Total Marks: <%= exam.totalMarks %></p>
+
+                <p>
+                    Status:
+                    <strong>
+                        <%= exam.status.toUpperCase() %>
+                    </strong>
+                </p>
+
+                <div class="exam-actions">
+
+                    <% if (exam.status === "draft") { %>
+
+                        <form action="/admin/exams/<%= exam._id %>/publish" method="POST">
+                            <button type="submit" class="publish-btn">
+                                Publish Exam
+                            </button>
+                        </form>
+
+                    <% } else { %>
+
+                        <form action="/admin/exams/<%= exam._id %>/unpublish" method="POST">
+                            <button type="submit" class="unpublish-btn">
+                                Unpublish Exam
+                            </button>
+                        </form>
+
+                    <% } %>
+
+                </div>
+
+            </div>
+
+        <% }) %>
+
+    <% } %>
+
+</div>

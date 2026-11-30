@@ -7,6 +7,10 @@ const path = require("path");
 const authRoutes = require("./routes/authRoutes");
 const dashboardRoutes = require("./routes/dashboardRoutes");
 
+const examRoutes = require("./routes/examRoutes");
+
+
+
 const pageRoutes = require("./routes/pageRoutes");
 
 
@@ -65,6 +69,9 @@ app.use("/api", dashboardRoutes);
 app.use("/api/auth", authRoutes);
 
 app.use("/", pageRoutes);
+
+// Admin exam routes
+app.use("/admin/exams", examRoutes);
 
 // Home route
 app.get("/", (req, res) => {

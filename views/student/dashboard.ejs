@@ -1,0 +1,68 @@
+
+<div class="dashboard-container">
+
+    <!-- Dashboard Header -->
+    <header class="dashboard-header">
+
+        <div>
+            <h1>Welcome, <%= user.name %>!</h1>
+            <p>Ready to test your knowledge?</p>
+        </div>
+
+        <div class="dashboard-header-actions">
+
+            <a href="/student/exams" class="back-btn">
+                Available Exams
+            </a>
+
+            <form action="/logout" method="POST">
+                <button type="submit" class="logout-btn">
+                    Logout
+                </button>
+            </form>
+
+        </div>
+
+    </header>
+
+
+    <!-- Dashboard Statistics -->
+    <section class="dashboard-stats">
+
+        <div class="stat-card">
+            <h2>Available Exams</h2>
+            <p>View Exams</p>
+            <a href="/student/exams">Explore Exams →</a>
+        </div>
+
+        <div class="stat-card">
+            <h2>Completed Exams</h2>
+            <p>Coming Soon</p>
+        </div>
+
+    </section>
+
+
+    <!-- Quick Actions -->
+    <section class="exam-section">
+
+        <h2>Examination Portal</h2>
+
+        <div class="empty-state">
+
+            <h3>Ready for your next challenge?</h3>
+
+            <p>
+                Explore published examinations, check their details
+                and start testing your knowledge.
+            </p>
+
+            <a href="/student/exams" class="back-btn">
+                Browse Available Exams
+            </a>
+
+        </div>
+
+    </section>
+
+</div>

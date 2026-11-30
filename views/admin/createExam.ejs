@@ -1,0 +1,128 @@
+
+<div class="exam-form-container">
+
+    <div class="page-heading">
+        <div>
+            <h1>Create New Exam</h1>
+            <p>Configure your examination and add MCQ questions.</p>
+        </div>
+
+        <a href="/admin/exams" class="back-btn">Back to Exams</a>
+    </div>
+
+    <% if (typeof error !== "undefined" && error) { %>
+        <div class="error-message"><%= error %></div>
+    <% } %>
+
+    <form action="/admin/exams/create" method="POST" id="examForm">
+
+        <section class="form-section">
+            <h2>Exam Information</h2>
+
+            <div class="form-group">
+                <label>Exam Title</label>
+                <input type="text" name="title"
+                    placeholder="e.g. C Language Final Test" required>
+            </div>
+
+            <div class="form-group">
+                <label>Subject</label>
+                <input type="text" name="subject"
+                    placeholder="e.g. C Programming" required>
+            </div>
+
+            <div class="form-group">
+                <label>Description</label>
+                <textarea name="description"
+                    placeholder="Enter exam instructions or description"></textarea>
+            </div>
+
+            <div class="form-group">
+                <label>Duration (Minutes)</label>
+                <input type="number" name="duration"
+                    min="1" placeholder="30" required>
+            </div>
+        </section>
+
+        <section class="form-section">
+            <div class="section-heading">
+                <h2>MCQ Questions</h2>
+                <button type="button" id="addQuestionBtn">
+                    + Add Question
+                </button>
+            </div>
+
+            <div id="questionsContainer"></div>
+        </section>
+
+        <button type="submit" class="submit-exam-btn">
+            Save Exam as Draft
+        </button>
+
+    </form>
+
+</div>
+
+<!-- Question Template -->
+<template id="questionTemplate">
+
+    <div class="question-card">
+
+        <div class="question-heading">
+            <h3 class="question-number">Question</h3>
+            <button type="button" class="remove-question">
+                Remove
+            </button>
+        </div>
+
+        <div class="form-group">
+            <label>Question Text</label>
+            <textarea class="question-text"
+                placeholder="Enter your question" required></textarea>
+        </div>
+
+        <div class="options-grid">
+
+            <div class="form-group">
+                <label>Option A</label>
+                <input type="text" class="option-input" required>
+            </div>
+
+            <div class="form-group">
+                <label>Option B</label>
+                <input type="text" class="option-input" required>
+            </div>
+
+            <div class="form-group">
+                <label>Option C</label>
+                <input type="text" class="option-input" required>
+            </div>
+
+            <div class="form-group">
+                <label>Option D</label>
+                <input type="text" class="option-input" required>
+            </div>
+
+        </div>
+
+        <div class="form-group">
+            <label>Correct Answer</label>
+            <select class="correct-answer">
+                <option value="0">Option A</option>
+                <option value="1">Option B</option>
+                <option value="2">Option C</option>
+                <option value="3">Option D</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Marks</label>
+            <input type="number" class="question-marks"
+                value="1" min="1" required>
+        </div>
+
+    </div>
+
+</template>
+
+<script src="/js/exam.js"></script>
