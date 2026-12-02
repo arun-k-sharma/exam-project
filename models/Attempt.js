@@ -52,6 +52,11 @@ const attemptSchema = new mongoose.Schema({
         default: Date.now
     },
 
+    expiresAt: {
+        type: Date,
+        required: true
+    },
+
     submittedAt: {
         type: Date,
         default: null

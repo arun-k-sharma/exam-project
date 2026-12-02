@@ -4,11 +4,14 @@ const router = express.Router();
 const { isAuthenticated, isStudent } =
     require("../middleware/authMiddleware");
 
+
 const {
     getAvailableExams,
     getExamInstructions,
     startExam,
-    getAttemptScreen
+    getAttemptScreen,
+    saveAnswer,
+    submitExam
 } = require("../controllers/studentExamController");
 
 
@@ -26,6 +29,21 @@ router.post(
     isAuthenticated,
     isStudent,
     startExam
+);
+
+// Save answer for a specific question in an attempt
+router.post(
+    "/student/attempts/:attemptId/answer",
+    isAuthenticated,
+    isStudent,
+    saveAnswer
+);
+
+router.post(
+    "/student/attempts/:attemptId/submit",
+    isAuthenticated,
+    isStudent,
+    submitExam
 );
 
 // Display examination screen

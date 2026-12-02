@@ -7,22 +7,31 @@
             <p><%= attempt.exam.subject %></p>
         </div>
 
-        <div class="exam-timer">
-            Time: <span id="timer">Loading...</span>
+        <div
+                class="exam-timer"
+                id="examTimer"
+                data-expires-at="<%= expiresAt.toISOString() %>"
+            >
+                Time: <span id="timer">Loading...</span>
         </div>
     </div>
 
-    <form id="attemptForm">
+    <p id="saveStatus">Your answers will be saved automatically.</p>
+
+    <form
+        id="attemptForm"
+        data-attempt-id="<%= attempt._id %>"
+    >
 
         <% attempt.exam.questions.forEach((question, index) => { %>
 
             <div class="question-card">
 
-                <h3>
-                    Question <%= index + 1 %>
-                </h3>
+                <h3>Question <%= index + 1 %></h3>
 
-                <p><strong><%= question.questionText %></strong></p>
+                <p>
+                    <strong><%= question.questionText %></strong>
+                </p>
 
                 <div class="exam-options">
 
@@ -34,6 +43,13 @@
                                 type="radio"
                                 name="question_<%= question._id %>"
                                 value="<%= optionIndex %>"
+                                data-question-id="<%= question._id %>"
+                                <%= attempt.answers.some(answer =>
+                                    answer.questionId &&
+                                    question._id &&
+                                    String(answer.questionId) === String(question._id) &&
+                                    answer.selectedAnswer === optionIndex
+                                ) ? "checked" : "" %>
                             >
 
                             <%= option %>
@@ -48,10 +64,16 @@
 
         <% }) %>
 
-        <button type="button" class="publish-btn">
+        <button
+            type="button"
+            class="publish-btn"
+            id="submitExamBtn"
+        >
             Submit Examination
         </button>
 
     </form>
 
 </div>
+
+<script src="/js/attempt.js"></script>
