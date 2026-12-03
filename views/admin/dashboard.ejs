@@ -15,12 +15,12 @@
                 Manage Exams
             </a>
 
-            <a href="/admin/students">
-                Students
+            <a href="/admin/exams/results">
+                Examination Results
             </a>
 
-            <a href="/admin/results">
-                Results
+            <a href="/admin/students">
+                Students
             </a>
         </nav>
 
@@ -36,7 +36,9 @@
     <!-- Main Content -->
     <main class="admin-content">
 
+        <!-- Header -->
         <header class="admin-topbar">
+
             <div>
                 <h1>Dashboard</h1>
                 <p>Welcome back, <%= user.name %>!</p>
@@ -45,6 +47,7 @@
             <div class="admin-profile">
                 <span>Admin</span>
             </div>
+
         </header>
 
 
@@ -83,22 +86,22 @@
 
                 <a href="/admin/exams/create" class="action-card">
                     <h3>Create New Exam</h3>
-                    <p>Create an examination for students.</p>
+                    <p>Create a new examination for students.</p>
                 </a>
 
                 <a href="/admin/exams" class="action-card">
                     <h3>Manage Exams</h3>
-                    <p>View and manage existing exams.</p>
+                    <p>View, publish and manage examinations.</p>
+                </a>
+
+                <a href="/admin/exams/results" class="action-card">
+                    <h3>Examination Results</h3>
+                    <p>View student scores and performance.</p>
                 </a>
 
                 <a href="/admin/students" class="action-card">
                     <h3>Manage Students</h3>
-                    <p>View registered students.</p>
-                </a>
-
-                <a href="/admin/results" class="action-card">
-                    <h3>View Results</h3>
-                    <p>Check student examination results.</p>
+                    <p>View and manage registered students.</p>
                 </a>
 
             </div>

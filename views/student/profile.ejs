@@ -1,0 +1,64 @@
+
+<div class="profile-page">
+
+  <div class="profile-header">
+    <div>
+      <h1>My Profile</h1>
+      <p>View your personal and account information.</p>
+    </div>
+
+    <a href="/student/dashboard" class="profile-back-btn">
+      Back to Dashboard
+    </a>
+  </div>
+
+  <div class="profile-card">
+
+    <div class="profile-avatar">
+      <%= user.name.charAt(0).toUpperCase() %>
+    </div>
+
+    <h2><%= user.name %></h2>
+    <p class="profile-role">Student Account</p>
+
+    <div class="profile-details">
+
+      <div class="profile-detail">
+        <span>Full Name</span>
+        <strong><%= user.name %></strong>
+      </div>
+
+      <div class="profile-detail">
+        <span>Email Address</span>
+        <strong><%= user.email %></strong>
+      </div>
+
+      <div class="profile-detail">
+        <span>Roll Number</span>
+        <strong>
+          <%= user.rollNumber || "Not assigned" %>
+        </strong>
+      </div>
+
+      <div class="profile-detail">
+        <span>Account Created</span>
+        <strong>
+          <%= new Date(user.createdAt).toLocaleDateString("en-IN") %>
+        </strong>
+      </div>
+
+    </div>
+
+    <div class="profile-actions">
+      <a href="/student/profile/edit" class="profile-primary-btn">
+        Edit Profile
+      </a>
+
+      <a href="/student/profile/change-password" class="profile-secondary-btn">
+        Change Password
+      </a>
+    </div>
+
+  </div>
+
+</div>

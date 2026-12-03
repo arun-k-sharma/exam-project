@@ -1,0 +1,61 @@
+
+<div class="result-page">
+
+  <div class="result-header">
+    <h1>Examination Result</h1>
+    <p>Your examination has been successfully submitted.</p>
+  </div>
+
+  <div class="result-main-card">
+
+    <h2><%= exam.title %></h2>
+    <p><%= exam.subject %></p>
+
+    <div class="result-score">
+      <strong><%= attempt.score %></strong>
+      <span>/ <%= attempt.totalMarks %> Marks</span>
+    </div>
+
+    <div class="result-percentage">
+      <%= percentage %>%
+    </div>
+
+    <p class="result-date">
+      Submitted on:
+      <%= attempt.submittedAt
+        ? new Date(attempt.submittedAt).toLocaleString("en-IN")
+        : "N/A" %>
+    </p>
+
+  </div>
+
+  <div class="result-stats">
+
+    <div class="result-stat-card correct">
+      <span>Correct Answers</span>
+      <h2><%= correctAnswers %></h2>
+    </div>
+
+    <div class="result-stat-card incorrect">
+      <span>Incorrect Answers</span>
+      <h2><%= incorrectAnswers %></h2>
+    </div>
+
+    <div class="result-stat-card unanswered">
+      <span>Unanswered</span>
+      <h2><%= unanswered %></h2>
+    </div>
+
+  </div>
+
+  <div class="result-actions">
+    <a href="/student/exam-history" class="result-btn">
+      View Exam History
+    </a>
+
+    <a href="/student/dashboard" class="result-secondary-btn">
+      Back to Dashboard
+    </a>
+  </div>
+
+</div>

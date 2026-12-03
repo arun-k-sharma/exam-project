@@ -1,0 +1,61 @@
+
+<div class="profile-page">
+
+  <div class="profile-header">
+    <div>
+      <h1>Edit Profile</h1>
+      <p>Update your personal information.</p>
+    </div>
+
+    <a href="/student/profile" class="profile-back-btn">
+      Cancel
+    </a>
+  </div>
+
+  <div class="profile-card edit-profile-card">
+
+    <form action="/student/profile/edit" method="POST">
+
+      <div class="profile-form-group">
+        <label for="name">Full Name</label>
+        <input
+          type="text"
+          id="name"
+          name="name"
+          value="<%= user.name %>"
+          minlength="2"
+          required
+        >
+      </div>
+
+      <div class="profile-form-group">
+        <label for="email">Email Address</label>
+        <input
+          type="email"
+          id="email"
+          value="<%= user.email %>"
+          disabled
+        >
+        <small>Email address cannot be changed here.</small>
+      </div>
+
+      <div class="profile-form-group">
+        <label for="rollNumber">Roll Number</label>
+        <input
+          type="text"
+          id="rollNumber"
+          name="rollNumber"
+          value="<%= user.rollNumber || '' %>"
+          placeholder="Enter your roll number"
+        >
+      </div>
+
+      <button type="submit" class="profile-save-btn">
+        Save Changes
+      </button>
+
+    </form>
+
+  </div>
+
+</div>

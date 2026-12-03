@@ -11,9 +11,27 @@ const {
     createExam,
     getAdminExams,
     publishExam,
-    unpublishExam
+    unpublishExam,
+    getAdminResults,
+    getAdminAttemptReview
 } = require("../controllers/examController");
 
+
+// Route to get all results for admin
+router.get(
+  "/results",
+  isAuthenticated,
+  isAdmin,
+  getAdminResults
+);
+
+// Route to get a specific attempt review for admin
+router.get(
+  "/results/:attemptId",
+  isAuthenticated,
+  isAdmin,
+  getAdminAttemptReview
+);
 
 
 // Display all exams

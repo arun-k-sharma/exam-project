@@ -1,0 +1,158 @@
+
+<div class="admin-results-page">
+
+  <div class="admin-results-header">
+    <div>
+      <h1>Examination Results</h1>
+      <p>Monitor student examination performance.</p>
+    </div>
+
+    <a href="/admin/exams" class="results-back-btn">
+      Manage Exams
+    </a>
+  </div>
+
+  <% if (attempts.length === 0) { %>
+
+    <div class="results-empty">
+      <h3>No Results Available</h3>
+      <p>Submitted examinations will appear here.</p>
+    </div>
+
+  <% } else { %>
+
+
+    <div class="results-filters">
+
+      <div class="filter-search">
+        <input
+          type="text"
+          id="studentSearch"
+          placeholder="Search name, email or roll number..."
+        >
+      </div>
+
+      <div class="filter-exam">
+        <select id="examFilter">
+          <option value="">All Examinations</option>
+
+          <% exams.forEach((exam) => { %>
+            <option value="<%= exam._id %>">
+              <%= exam.title %> - <%= exam.subject %>
+            </option>
+          <% }) %>
+
+        </select>
+      </div>
+
+      <div class="filter-sort">
+        <select id="scoreSort">
+          <option value="newest">Newest First</option>
+          <option value="highest">Highest Score</option>
+          <option value="lowest">Lowest Score</option>
+        </select>
+      </div>
+
+      <button type="button" id="resetFilters">
+        Reset Filters
+      </button>
+
+    </div>
+
+    <p id="resultsCount"></p>
+
+
+    <div class="results-table-wrapper">
+      <table class="results-table">
+
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Student</th>
+            <th>Roll Number</th>
+            <th>Examination</th>
+            <th>Score</th>
+            <th>Percentage</th>
+            <th>Submitted On</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+
+        <tbody>
+
+          <% attempts.forEach((attempt, index) => { %>
+
+            <tr
+              class="result-row"
+              data-student="<%= attempt.student
+                ? (attempt.student.name + ' ' + attempt.student.email + ' ' + (attempt.student.rollNumber || '')).toLowerCase()
+                : 'deleted student' %>"
+              data-exam="<%= attempt.exam ? attempt.exam._id : '' %>"
+              data-score="<%= attempt.score %>"
+              data-total="<%= attempt.totalMarks %>"
+              data-date="<%= attempt.submittedAt ? new Date(attempt.submittedAt).getTime() : 0 %>"
+            >
+              <td><%= index + 1 %></td>
+
+              <td>
+                <strong>
+                  <%= attempt.student ? attempt.student.name : "Deleted Student" %>
+                </strong>
+                <small>
+                  <%= attempt.student ? attempt.student.email : "N/A" %>
+                </small>
+              </td>
+
+              <td>
+                <%= attempt.student && attempt.student.rollNumber
+                  ? attempt.student.rollNumber
+                  : "N/A" %>
+              </td>
+
+              <td>
+                <strong>
+                  <%= attempt.exam ? attempt.exam.title : "Deleted Exam" %>
+                </strong>
+                <small>
+                  <%= attempt.exam ? attempt.exam.subject : "N/A" %>
+                </small>
+              </td>
+
+              <td>
+                <strong>
+                  <%= attempt.score %> / <%= attempt.totalMarks %>
+                </strong>
+              </td>
+
+              <td>
+                <%= attempt.totalMarks > 0
+                  ? ((attempt.score / attempt.totalMarks) * 100).toFixed(2)
+                  : "0.00" %>%
+              </td>
+
+              <td>
+                <%= attempt.submittedAt
+                  ? new Date(attempt.submittedAt).toLocaleString("en-IN")
+                  : "N/A" %>
+              </td>
+
+              <td>
+                <a href="/admin/exams/results/<%= attempt._id %>">
+                  Review Answers
+                </a>
+              </td>
+            </tr>
+
+          <% }) %>
+
+        </tbody>
+
+      </table>
+    </div>
+
+  <% } %>
+
+</div>
+
+
+<script src="/js/adminResults.js"></script>

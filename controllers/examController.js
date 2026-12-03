@@ -1,4 +1,5 @@
-
+const Attempt = require("../models/Attempt");
+const User = require("../models/User");
 const Exam = require("../models/Exam");
 
 // CREATE EXAM
@@ -176,11 +177,106 @@ const unpublishExam = async (req, res) => {
     }
 };
 
+// GET ALL RESULTS FOR ADMIN
+
+const getAdminResults = async (req, res) => {
+  try {
+    const attempts = await Attempt.find({
+      status: "submitted"
+    })
+      .populate("student", "name email rollNumber")
+      .populate("exam", "title subject")
+      .sort({ submittedAt: -1 });
+
+    const exams = await Exam.find()
+      .select("title subject")
+      .sort({ createdAt: -1 });
+
+    res.render("admin/results", {
+      title: "Examination Results",
+      attempts,
+      exams
+    });
+
+  } catch (error) {
+    console.error("Admin Results Error:", error);
+    res.status(500).send("Unable to load examination results.");
+  }
+};
+
+
+
+const getAdminAttemptReview = async (req, res) => {
+  try {
+    const attempt = await Attempt.findOne({
+      _id: req.params.attemptId,
+      status: "submitted"
+    })
+      .populate("student", "name email rollNumber")
+      .populate("exam");
+
+    if (!attempt) {
+      return res.status(404).send("Examination attempt not found.");
+    }
+
+    if (!attempt.exam) {
+      return res.status(404).send("Original examination not found.");
+    }
+
+    const questions = attempt.exam.questions.map((question, index) => {
+
+      const answer = attempt.answers.find(
+        item =>
+          item.questionId &&
+          item.questionId.toString() === question._id.toString()
+      );
+
+      const selectedAnswer = answer
+        ? answer.selectedAnswer
+        : null;
+
+      const isCorrect = selectedAnswer === question.correctAnswer;
+
+      return {
+        number: index + 1,
+        questionText: question.questionText,
+        options: question.options,
+        selectedAnswer,
+        correctAnswer: question.correctAnswer,
+        marks: question.marks,
+        awardedMarks: isCorrect ? question.marks : 0,
+        status: selectedAnswer === null
+          ? "unanswered"
+          : isCorrect
+            ? "correct"
+            : "incorrect"
+      };
+    });
+
+    res.render("admin/attemptReview", {
+      title: "Student Answer Review",
+      attempt,
+      exam: attempt.exam,
+      questions
+    });
+
+  } catch (error) {
+    console.error("Admin Attempt Review Error:", error);
+    res.status(500).send("Unable to load answer review.");
+  }
+};
+
+
+
+
+
 
 // EXPORT CONTROLLERS
 module.exports = {
     createExam,
     getAdminExams,
     publishExam,
-    unpublishExam
+    unpublishExam,
+    getAdminResults,
+    getAdminAttemptReview
 };

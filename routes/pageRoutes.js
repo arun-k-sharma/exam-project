@@ -1,8 +1,16 @@
+const {
+    loginUser,
+    registerUser,
+    logoutUser
+} = require("../controllers/authController");
 
-const express = require("express");
-const router = express.Router();
-const { isAuthenticated, isStudent } =
-    require("../middleware/authMiddleware");
+const {
+    getStudentProfile,
+    getEditProfile,
+    updateStudentProfile,
+    getChangePassword,
+    updatePassword
+} = require("../controllers/profileController");
 
 
 const {
@@ -11,8 +19,21 @@ const {
     startExam,
     getAttemptScreen,
     saveAnswer,
-    submitExam
+    submitExam,
+    getExamHistory,
+    getExamResult
 } = require("../controllers/studentExamController");
+
+const express = require("express");
+
+const router = express.Router();
+
+const { isAuthenticated, isStudent } =
+require("../middleware/authMiddleware");
+
+const { isAdmin } =
+    require("../middleware/authMiddleware");
+
 
 
 // Route to get exam instructions for a specific exam
@@ -21,6 +42,22 @@ router.get(
     isAuthenticated,
     isStudent,
     getExamInstructions
+);
+
+// Route to get exam result for a specific attempt
+router.get(
+  "/student/results/:attemptId",
+  isAuthenticated,
+  isStudent,
+  getExamResult
+);
+
+// Route to get exam history for a student
+router.get(
+  "/student/exam-history",
+  isAuthenticated,
+  isStudent,
+  getExamHistory
 );
 
 // Start examination
@@ -62,14 +99,7 @@ router.get(
     getAvailableExams
 );
 
-const { isAdmin } =
-    require("../middleware/authMiddleware");
 
-const {
-    loginUser,
-    registerUser,
-    logoutUser
-} = require("../controllers/authController");
 
 // Login page
 router.get("/login", (req, res) => {
@@ -112,5 +142,49 @@ router.get(
         });
     }
 );
+
+
+// Student profile
+router.get(
+  "/student/profile",
+  isAuthenticated,
+  isStudent,
+  getStudentProfile
+);
+
+// Edit student profile
+router.get(
+  "/student/profile/edit",
+  isAuthenticated,
+  isStudent,
+  getEditProfile
+);
+
+
+// Update student profile
+router.post(
+  "/student/profile/edit",
+  isAuthenticated,
+  isStudent,
+  updateStudentProfile
+);
+
+
+// Change student password
+router.get(
+  "/student/profile/change-password",
+  isAuthenticated,
+  isStudent,
+  getChangePassword
+);
+
+// Update student password
+router.post(
+  "/student/profile/change-password",
+  isAuthenticated,
+  isStudent,
+  updatePassword
+);
+
 
 module.exports = router;

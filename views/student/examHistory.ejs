@@ -1,0 +1,75 @@
+
+<div class="history-page">
+
+  <div class="history-header">
+    <div>
+      <h1>My Exam History</h1>
+      <p>Track your completed examinations and results.</p>
+    </div>
+
+    <a href="/student/exams" class="history-browse-btn">
+      Browse Exams
+    </a>
+  </div>
+
+  <% if (attempts.length === 0) { %>
+
+    <div class="history-empty">
+      <h3>No examinations completed yet</h3>
+      <p>Your completed exams will appear here.</p>
+      <a href="/student/exams" class="history-browse-btn">
+        Explore Exams
+      </a>
+    </div>
+
+  <% } else { %>
+
+    <div class="history-list">
+
+      <% attempts.forEach((attempt) => { %>
+
+        <div class="history-card">
+
+          <div class="history-card-info">
+            <h3>
+              <%= attempt.exam ? attempt.exam.title : "Deleted Exam" %>
+            </h3>
+
+            <p class="history-subject">
+              <%= attempt.exam ? attempt.exam.subject : "N/A" %>
+            </p>
+
+            <p class="history-date">
+              Submitted:
+              <%= attempt.submittedAt
+                ? new Date(attempt.submittedAt).toLocaleString("en-IN")
+                : "N/A" %>
+            </p>
+          </div>
+
+          <div class="history-score">
+            <span>Score</span>
+            <strong>
+              <%= attempt.score %> / <%= attempt.totalMarks %>
+            </strong>
+          </div>
+
+          <div class="history-status">
+            <span>Completed</span>
+          </div>
+
+          <div class="history-action">
+            <a href="/student/results/<%= attempt._id %>">
+              View Result →
+            </a>
+          </div>
+
+        </div>
+
+      <% }) %>
+
+    </div>
+
+  <% } %>
+
+</div>

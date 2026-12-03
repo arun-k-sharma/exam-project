@@ -317,72 +317,144 @@ const saveAnswer = async (req, res) => {
   }
 };
 
-
-
 const submitExam = async (req, res) => {
-    try {
-        const attempt = await Attempt.findOne({
-            _id: req.params.attemptId,
-            student: req.session.user.id,
-            status: "in-progress"
-        });
+  try {
+    const attempt = await Attempt.findOne({
+      _id: req.params.attemptId,
+      student: req.session.user.id,
+      status: "in-progress",
+    });
 
-        if (!attempt) {
-            return res.status(404).json({
-                success: false,
-                message: "Active examination not found."
-            });
-        }
-
-        const exam = await Exam.findById(attempt.exam);
-
-        if (!exam) {
-            return res.status(404).json({
-                success: false,
-                message: "Examination not found."
-            });
-        }
-
-        // Calculate score on the server
-        let score = 0;
-
-        for (const question of exam.questions) {
-            const answer = attempt.answers.find(
-                item =>
-                    item.questionId &&
-                    item.questionId.toString() === question._id.toString()
-            );
-
-            if (
-                answer &&
-                answer.selectedAnswer === question.correctAnswer
-            ) {
-                score += question.marks;
-            }
-        }
-
-        // Mark attempt as submitted
-        attempt.score = score;
-        attempt.status = "submitted";
-        attempt.submittedAt = new Date();
-
-        await attempt.save();
-
-        return res.json({
-            success: true,
-            message: "Examination submitted successfully.",
-            score,
-            totalMarks: exam.totalMarks
-        });
-
-    } catch (error) {
-        console.error("Submit Exam Error:", error);
-
-        return res.status(500).json({
-            success: false,
-            message: "Unable to submit examination."
-        });
+    if (!attempt) {
+      return res.status(404).json({
+        success: false,
+        message: "Active examination not found.",
+      });
     }
+
+    const exam = await Exam.findById(attempt.exam);
+
+    if (!exam) {
+      return res.status(404).json({
+        success: false,
+        message: "Examination not found.",
+      });
+    }
+
+    // Calculate score on the server
+    let score = 0;
+
+    for (const question of exam.questions) {
+      const answer = attempt.answers.find(
+        (item) =>
+          item.questionId &&
+          item.questionId.toString() === question._id.toString(),
+      );
+
+      if (answer && answer.selectedAnswer === question.correctAnswer) {
+        score += question.marks;
+      }
+    }
+
+    // Mark attempt as submitted
+    attempt.score = score;
+    attempt.status = "submitted";
+    attempt.submittedAt = new Date();
+
+    await attempt.save();
+
+    return res.json({
+      success: true,
+      message: "Examination submitted successfully.",
+      score,
+      totalMarks: exam.totalMarks,
+    });
+  } catch (error) {
+    console.error("Submit Exam Error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Unable to submit examination.",
+    });
+  }
+};
+
+const getExamHistory = async (req, res) => {
+  try {
+    const attempts = await Attempt.find({
+      student: req.session.user.id,
+      status: "submitted",
+    })
+      .populate("exam", "title subject totalMarks duration")
+      .sort({ submittedAt: -1 });
+
+    res.render("student/examHistory", {
+      title: "My Exam History",
+      attempts,
+    });
+  } catch (error) {
+    console.error("Exam history error:", error);
+    res.status(500).send("Unable to load exam history.");
+  }
+};
+
+
+const getExamResult = async (req, res) => {
+  try {
+    const attempt = await Attempt.findOne({
+      _id: req.params.attemptId,
+      student: req.session.user.id,
+      status: "submitted"
+    }).populate("exam");
+
+    if (!attempt) {
+      return res.status(404).send("Result not found.");
+    }
+
+    if (!attempt.exam) {
+      return res.status(404).send("Original examination not found.");
+    }
+
+    const exam = attempt.exam;
+
+    let correctAnswers = 0;
+    let incorrectAnswers = 0;
+    let unanswered = 0;
+
+    for (const question of exam.questions) {
+      const answer = attempt.answers.find(
+        item =>
+          item.questionId &&
+          item.questionId.toString() === question._id.toString()
+      );
+
+      if (!answer || answer.selectedAnswer === null) {
+        unanswered++;
+      } else if (answer.selectedAnswer === question.correctAnswer) {
+        correctAnswers++;
+      } else {
+        incorrectAnswers++;
+      }
+    }
+
+    const percentage = attempt.totalMarks > 0
+      ? ((attempt.score / attempt.totalMarks) * 100).toFixed(2)
+      : "0.00";
+
+    res.render("student/examResult", {
+      title: "Examination Result",
+      attempt,
+      exam,
+      correctAnswers,
+      incorrectAnswers,
+      unanswered,
+      percentage
+    });
+
+  } catch (error) {
+    console.error("Get Exam Result Error:", error);
+    res.status(500).send("Unable to load examination result.");
+  }
 };
 
 
@@ -396,5 +468,7 @@ module.exports = {
   startExam,
   getAttemptScreen,
   saveAnswer,
-  submitExam
+  submitExam,
+  getExamHistory,
+  getExamResult
 };
