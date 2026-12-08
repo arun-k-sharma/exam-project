@@ -6,8 +6,33 @@ const submitExamBtn = document.getElementById("submitExamBtn");
 const examTimer = document.getElementById("examTimer");
 const timerDisplay = document.getElementById("timer");
 
+const csrfToken = document.querySelector(
+    'meta[name="csrf-token"]'
+)?.getAttribute("content");
+
 let timerInterval = null;
 let isSubmitting = false;
+
+// Track pending answer requests
+const pendingSaveRequests = new Set();
+
+// Queue saves so rapid answer changes are processed in order
+let saveQueue = Promise.resolve();
+
+
+// ==========================================
+// HELPER: READ SERVER RESPONSE
+// ==========================================
+
+async function readResponse(response) {
+    const contentType = response.headers.get("content-type");
+
+    if (contentType && contentType.includes("application/json")) {
+        return await response.json();
+    }
+
+    throw new Error("Unexpected server response. Please refresh the page.");
+}
 
 
 // ==========================================
@@ -18,9 +43,13 @@ if (attemptForm) {
 
     const attemptId = attemptForm.dataset.attemptId;
 
-    attemptForm.addEventListener("change", async (event) => {
+    attemptForm.addEventListener("change", (event) => {
 
         if (!event.target.matches('input[type="radio"]')) {
+            return;
+        }
+
+        if (isSubmitting) {
             return;
         }
 
@@ -29,39 +58,62 @@ if (attemptForm) {
         const questionId = radio.dataset.questionId;
         const selectedAnswer = Number(radio.value);
 
+        if (!questionId || !Number.isInteger(selectedAnswer)) {
+            return;
+        }
+
         saveStatus.textContent = "Saving answer...";
 
-        try {
+        const saveRequest = saveQueue.then(async () => {
 
-            const response = await fetch(
-                `/student/attempts/${attemptId}/answer`,
-                {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json"
-                    },
-                    body: JSON.stringify({
-                        questionId,
-                        selectedAnswer
-                    })
-                }
-            );
-
-            const result = await response.json();
-
-            if (!response.ok) {
-                throw new Error(result.message);
+            if (isSubmitting) {
+                return;
             }
 
-            saveStatus.textContent = "✓ Answer saved successfully";
+            try {
 
-        } catch (error) {
+                const response = await fetch(
+                    `/student/attempts/${attemptId}/answer`,
+                    {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                            "X-CSRF-Token": csrfToken
+                        },
+                        body: JSON.stringify({
+                            questionId,
+                            selectedAnswer
+                        })
+                    }
+                );
 
-            console.error("Answer Save Error:", error);
+                const result = await readResponse(response);
 
-            saveStatus.textContent =
-                "Unable to save answer: " + error.message;
-        }
+                if (!response.ok) {
+                    throw new Error(
+                        result.message || "Unable to save answer."
+                    );
+                }
+
+                saveStatus.textContent =
+                    "✓ Answer saved successfully";
+
+            } catch (error) {
+
+                console.error("Answer Save Error:", error);
+
+                saveStatus.textContent =
+                    "Unable to save answer: " + error.message;
+            }
+        });
+
+        saveQueue = saveRequest;
+
+        pendingSaveRequests.add(saveRequest);
+
+        saveRequest.finally(() => {
+            pendingSaveRequests.delete(saveRequest);
+        });
     });
 }
 
@@ -78,37 +130,50 @@ async function submitAttempt() {
 
     isSubmitting = true;
 
+    // Disable submission button
     if (submitExamBtn) {
         submitExamBtn.disabled = true;
         submitExamBtn.textContent = "Submitting...";
     }
 
+    // Prevent further answer changes
+    attemptForm.querySelectorAll('input[type="radio"]').forEach(input => {
+        input.disabled = true;
+    });
+
+    // Stop countdown
     if (timerInterval) {
         clearInterval(timerInterval);
     }
 
     try {
 
+        // Wait for all pending answer saves
+        await Promise.allSettled(
+            Array.from(pendingSaveRequests)
+        );
+
         const attemptId = attemptForm.dataset.attemptId;
 
         const response = await fetch(
             `/student/attempts/${attemptId}/submit`,
             {
-                method: "POST"
+                method: "POST",
+                headers: {
+                    "X-CSRF-Token": csrfToken
+                }
             }
         );
 
-        const result = await response.json();
+        const result = await readResponse(response);
 
         if (!response.ok) {
-            throw new Error(result.message);
+            throw new Error(
+                result.message || "Unable to submit examination."
+            );
         }
 
-        // Disable all questions
-        attemptForm.querySelectorAll("input").forEach(input => {
-            input.disabled = true;
-        });
-
+        // Examination successfully submitted
         saveStatus.textContent =
             `✓ Examination submitted! Score: ${result.score}/${result.totalMarks}`;
 
@@ -129,6 +194,11 @@ async function submitAttempt() {
 
         isSubmitting = false;
 
+        // Re-enable questions so the student can retry
+        attemptForm.querySelectorAll('input[type="radio"]').forEach(input => {
+            input.disabled = false;
+        });
+
         if (submitExamBtn) {
             submitExamBtn.disabled = false;
             submitExamBtn.textContent = "Submit Examination";
@@ -144,6 +214,10 @@ async function submitAttempt() {
 if (submitExamBtn) {
 
     submitExamBtn.addEventListener("click", () => {
+
+        if (isSubmitting) {
+            return;
+        }
 
         const confirmed = confirm(
             "Are you sure you want to submit your examination?"

@@ -44,6 +44,14 @@
         </ul>
 
         <form action="/student/exams/<%= exam._id %>/start" method="POST">
+
+            <!-- CSRF Protection -->
+            <input
+                type="hidden"
+                name="_csrf"
+                value="<%= csrfToken %>"
+            >
+
             <button type="submit" class="publish-btn">
                 Start Examination
             </button>

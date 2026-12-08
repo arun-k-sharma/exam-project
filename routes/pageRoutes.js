@@ -12,6 +12,10 @@ const {
     updatePassword
 } = require("../controllers/profileController");
 
+const {
+    getAdminDashboard
+} = require("../controllers/adminDashboardController");
+
 
 const {
     getAvailableExams,
@@ -23,6 +27,12 @@ const {
     getExamHistory,
     getExamResult
 } = require("../controllers/studentExamController");
+
+const {
+    getAllStudents,
+    getStudentDetails,
+    toggleStudentStatus
+} = require("../controllers/studentController");
 
 const express = require("express");
 
@@ -114,7 +124,11 @@ router.get("/register", (req, res) => {
 // Form submissions
 router.post("/login", loginUser);
 router.post("/register", registerUser);
-router.post("/logout", logoutUser);
+router.post(
+    "/logout", 
+    isAuthenticated,
+    logoutUser
+);
 
 
 // Student dashboard route
@@ -130,17 +144,38 @@ router.get(
     }
 );
 
-// Admin dashboard route
+
+// Admin route to toggle student status (active/inactive)
+router.post(
+    "/admin/students/:id/toggle-status",
+    isAuthenticated,
+    isAdmin,
+    toggleStudentStatus
+);
+
+
+// Admin routes for managing students
+router.get(
+    "/admin/students",
+    isAuthenticated,
+    isAdmin,
+    getAllStudents
+);
+
+// Display individual student details and examination history
+router.get(
+    "/admin/students/:id",
+    isAuthenticated,
+    isAdmin,
+    getStudentDetails
+);
+
+// Admin dashboard
 router.get(
     "/admin/dashboard",
     isAuthenticated,
     isAdmin,
-    (req, res) => {
-        res.render("admin/dashboard", {
-            title: "Admin Dashboard",
-            user: req.session.user
-        });
-    }
+    getAdminDashboard
 );
 
 

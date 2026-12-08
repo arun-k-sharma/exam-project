@@ -61,50 +61,96 @@ const getExamInstructions = async (req, res) => {
 // 3. START EXAM
 // ==========================================
 
+
 const startExam = async (req, res) => {
-  try {
-    const exam = await Exam.findOne({
-      _id: req.params.id,
-      status: "published",
-    });
+    try {
+        const examId = req.params.id;
 
-    if (!exam) {
-      return res.status(404).send("Exam not found or unavailable.");
+        // Validate exam ID
+        if (!mongoose.Types.ObjectId.isValid(examId)) {
+            return res.status(404).send("Invalid exam ID.");
+        }
+
+        // Find published examination
+        const exam = await Exam.findOne({
+            _id: examId,
+            status: "published"
+        });
+
+        if (!exam) {
+            return res.status(404).send(
+                "Exam not found or unavailable."
+            );
+        }
+
+        const studentId = req.session.user.id;
+
+        // Check for an existing unfinished attempt
+        let attempt = await Attempt.findOne({
+            student: studentId,
+            exam: exam._id,
+            status: "in-progress"
+        });
+
+        // Resume existing attempt
+        if (attempt) {
+            return res.redirect(
+                `/student/attempts/${attempt._id}`
+            );
+        }
+
+        // Create a new attempt
+        const startedAt = new Date();
+
+        const expiresAt = new Date(
+            startedAt.getTime() + exam.duration * 60 * 1000
+        );
+
+        try {
+            attempt = await Attempt.create({
+                student: studentId,
+                exam: exam._id,
+                totalMarks: exam.totalMarks,
+                startedAt,
+                expiresAt,
+                answers: exam.questions.map(question => ({
+                    questionId: question._id,
+                    selectedAnswer: null
+                }))
+            });
+
+        } catch (error) {
+
+            // Another simultaneous request may have created
+            // the attempt first. Retrieve that attempt.
+            if (error.code === 11000) {
+
+                attempt = await Attempt.findOne({
+                    student: studentId,
+                    exam: exam._id,
+                    status: "in-progress"
+                });
+
+                if (!attempt) {
+                    throw error;
+                }
+
+            } else {
+                throw error;
+            }
+        }
+
+        return res.redirect(
+            `/student/attempts/${attempt._id}`
+        );
+
+    } catch (error) {
+        console.error("Start Exam Error:", error);
+
+        return res.status(500).send(
+            "Unable to start examination."
+        );
     }
-
-    // Check for an existing unfinished attempt
-    let attempt = await Attempt.findOne({
-      student: req.session.user.id,
-      exam: exam._id,
-      status: "in-progress",
-    });
-
-    // Create a new attempt if one doesn't exist
-    if (!attempt) {
-      const startedAt = new Date();
-
-      const expiresAt = new Date(
-        startedAt.getTime() + exam.duration * 60 * 1000,
-      );
-
-      attempt = await Attempt.create({
-        student: req.session.user.id,
-        exam: exam._id,
-        totalMarks: exam.totalMarks,
-        startedAt,
-        expiresAt,
-        answers: exam.questions.map((question) => ({
-          questionId: question._id,
-          selectedAnswer: null,
-        })),
-      });
-    }
-
-    return res.redirect(`/student/attempts/${attempt._id}`);
-  } catch (error) {
-    console.error("Start Exam Error:", error);
-    return res.status(500).send("Unable to start examination.");
-  }
 };
 
 // ==========================================
@@ -209,175 +255,269 @@ const getAttemptScreen = async (req, res) => {
 // 5. SAVE ANSWER
 // ==========================================
 
+
+
 const saveAnswer = async (req, res) => {
-  try {
-    const { questionId, selectedAnswer } = req.body;
+    try {
+        const { attemptId } = req.params;
+        const { questionId, selectedAnswer } = req.body;
 
-    // Validate question ID
-    if (!questionId || !mongoose.Types.ObjectId.isValid(questionId)) {
-      return res.status(400).json({
-        success: false,
-        message: "Invalid question ID.",
-      });
+        // 1. Validate attempt ID
+        if (!mongoose.isValidObjectId(attemptId)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid attempt ID."
+            });
+        }
+
+        // 2. Validate question ID
+        if (!mongoose.isValidObjectId(questionId)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid question ID."
+            });
+        }
+
+        // 3. Validate selected answer
+        if (
+            (typeof selectedAnswer !== "string" &&
+                typeof selectedAnswer !== "number") ||
+            String(selectedAnswer).trim() === ""
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid answer."
+            });
+        }
+
+        const answerIndex = Number(selectedAnswer);
+
+        if (
+            !Number.isInteger(answerIndex) ||
+            answerIndex < 0 ||
+            answerIndex > 3
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid answer option."
+            });
+        }
+
+        // 4. Find this student's active attempt
+        const attempt = await Attempt.findOne({
+            _id: attemptId,
+            student: req.session.user.id,
+            status: "in-progress"
+        }).select("exam");
+
+        if (!attempt) {
+            return res.status(404).json({
+                success: false,
+                message: "Active examination not found."
+            });
+        }
+
+        // 5. Verify question belongs to this examination
+        const exam = await Exam.findById(attempt.exam)
+            .select("questions._id questions.options");
+
+        if (!exam) {
+            return res.status(404).json({
+                success: false,
+                message: "Examination not found."
+            });
+        }
+
+        const question = exam.questions.find(
+            item => item._id.toString() === questionId
+        );
+
+        if (!question || answerIndex >= question.options.length) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid question or option."
+            });
+        }
+
+        // 6. Atomically save only if:
+        // - Attempt belongs to this student
+        // - Attempt is still in progress
+        // - Submission lock has not been acquired
+        // - Deadline has not passed
+        // - Question belongs to the attempt
+
+        const updatedAttempt = await Attempt.findOneAndUpdate(
+            {
+                _id: attemptId,
+                student: req.session.user.id,
+                status: "in-progress",
+                submissionLockAt: null,
+                expiresAt: { $gt: new Date() },
+                answers: {
+                    $elemMatch: {
+                        questionId: new mongoose.Types.ObjectId(questionId)
+                    }
+                }
+            },
+            {
+                $set: {
+                    "answers.$.selectedAnswer": answerIndex
+                }
+            },
+            {
+                new: true,
+                runValidators: true
+            }
+        );
+
+        if (!updatedAttempt) {
+            return res.status(410).json({
+                success: false,
+                message: "Attempt expired, submission started, or question is unavailable."
+            });
+        }
+
+        return res.json({
+            success: true,
+            message: "Answer saved successfully."
+        });
+
+    } catch (error) {
+        console.error("Save Answer Error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Unable to save answer."
+        });
     }
-
-    // Validate selected option
-    const answerIndex = Number(selectedAnswer);
-
-    if (
-      selectedAnswer === null ||
-      selectedAnswer === undefined ||
-      String(selectedAnswer).trim() === "" ||
-      !Number.isInteger(answerIndex) ||
-      answerIndex < 0 ||
-      answerIndex > 3
-    ) {
-      return res.status(400).json({
-        success: false,
-        message: "Invalid answer.",
-      });
-    }
-
-    // Find active student attempt
-    const attempt = await Attempt.findOne({
-      _id: req.params.attemptId,
-      student: req.session.user.id,
-      status: "in-progress",
-    });
-
-    if (!attempt) {
-      return res.status(404).json({
-        success: false,
-        message: "Active examination not found.",
-      });
-    }
-
-    // Reject answers after the deadline
-    if (
-      !attempt.expiresAt ||
-      Date.now() >= new Date(attempt.expiresAt).getTime()
-    ) {
-      return res.status(410).json({
-        success: false,
-        message: "Time is over. Your examination must be submitted.",
-      });
-    }
-
-    // Find the exam question
-    const exam = await Exam.findById(attempt.exam).select(
-      "questions._id questions.options",
-    );
-
-    if (!exam) {
-      return res.status(404).json({
-        success: false,
-        message: "Examination not found.",
-      });
-    }
-
-    const question = exam.questions.find(
-      (q) => q._id.toString() === questionId,
-    );
-
-    if (!question || answerIndex >= question.options.length) {
-      return res.status(400).json({
-        success: false,
-        message: "Invalid question or option.",
-      });
-    }
-
-    // Find corresponding answer record
-    const answer = attempt.answers.find(
-      (item) => item.questionId && item.questionId.toString() === questionId,
-    );
-
-    if (!answer) {
-      return res.status(400).json({
-        success: false,
-        message: "Question does not belong to this attempt.",
-      });
-    }
-
-    // Save answer
-    answer.selectedAnswer = answerIndex;
-
-    await attempt.save();
-
-    return res.json({
-      success: true,
-      message: "Answer saved successfully.",
-    });
-  } catch (error) {
-    console.error("Save Answer Error:", error);
-
-    return res.status(500).json({
-      success: false,
-      message: "Unable to save answer.",
-    });
-  }
 };
+
+
+
+
 
 const submitExam = async (req, res) => {
-  try {
-    const attempt = await Attempt.findOne({
-      _id: req.params.attemptId,
-      student: req.session.user.id,
-      status: "in-progress",
-    });
+    try {
+        const { attemptId } = req.params;
 
-    if (!attempt) {
-      return res.status(404).json({
-        success: false,
-        message: "Active examination not found.",
-      });
+        if (!mongoose.isValidObjectId(attemptId)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid attempt ID."
+            });
+        }
+
+        const studentId = req.session.user.id;
+        const now = new Date();
+
+        // Locks older than 5 minutes can be recovered
+        const staleLockTime = new Date(now.getTime() - 5 * 60 * 1000);
+
+        // 1. Atomically acquire the submission lock
+        const lockedAttempt = await Attempt.findOneAndUpdate(
+            {
+                _id: attemptId,
+                student: studentId,
+                status: "in-progress",
+                $or: [
+                    { submissionLockAt: null },
+                    { submissionLockAt: { $lte: staleLockTime } }
+                ]
+            },
+            {
+                $set: {
+                    submissionLockAt: now
+                }
+            },
+            {
+                new: true
+            }
+        );
+
+        if (!lockedAttempt) {
+            return res.status(409).json({
+                success: false,
+                message: "Examination is already submitted or submission is being processed."
+            });
+        }
+
+        // 2. Find the original examination
+        const exam = await Exam.findById(lockedAttempt.exam)
+            .select("questions._id questions.correctAnswer questions.marks totalMarks");
+
+        if (!exam) {
+            return res.status(404).json({
+                success: false,
+                message: "Original examination not found. Submission lock will expire automatically."
+            });
+        }
+
+        // 3. Calculate score from the locked answer snapshot
+        let score = 0;
+
+        for (const question of exam.questions) {
+            const answer = lockedAttempt.answers.find(
+                item =>
+                    item.questionId &&
+                    item.questionId.toString() === question._id.toString()
+            );
+
+            if (
+                answer &&
+                answer.selectedAnswer === question.correctAnswer
+            ) {
+                score += question.marks;
+            }
+        }
+
+        // 4. Finalize only if we still own this lock
+        const submittedAttempt = await Attempt.findOneAndUpdate(
+            {
+                _id: attemptId,
+                student: studentId,
+                status: "in-progress",
+                submissionLockAt: now
+            },
+            {
+                $set: {
+                    score,
+                    status: "submitted",
+                    submittedAt: new Date(),
+                    totalMarks: exam.totalMarks,
+                    submissionLockAt: null
+                }
+            },
+            {
+                new: true,
+                runValidators: true
+            }
+        );
+
+        if (!submittedAttempt) {
+            return res.status(409).json({
+                success: false,
+                message: "Submission could not be finalized. Please try again."
+            });
+        }
+
+        return res.json({
+            success: true,
+            message: "Examination submitted successfully.",
+            score: submittedAttempt.score,
+            totalMarks: submittedAttempt.totalMarks
+        });
+
+    } catch (error) {
+        console.error("Submit Exam Error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Unable to submit examination. Please retry after a few minutes if necessary."
+        });
     }
-
-    const exam = await Exam.findById(attempt.exam);
-
-    if (!exam) {
-      return res.status(404).json({
-        success: false,
-        message: "Examination not found.",
-      });
-    }
-
-    // Calculate score on the server
-    let score = 0;
-
-    for (const question of exam.questions) {
-      const answer = attempt.answers.find(
-        (item) =>
-          item.questionId &&
-          item.questionId.toString() === question._id.toString(),
-      );
-
-      if (answer && answer.selectedAnswer === question.correctAnswer) {
-        score += question.marks;
-      }
-    }
-
-    // Mark attempt as submitted
-    attempt.score = score;
-    attempt.status = "submitted";
-    attempt.submittedAt = new Date();
-
-    await attempt.save();
-
-    return res.json({
-      success: true,
-      message: "Examination submitted successfully.",
-      score,
-      totalMarks: exam.totalMarks,
-    });
-  } catch (error) {
-    console.error("Submit Exam Error:", error);
-
-    return res.status(500).json({
-      success: false,
-      message: "Unable to submit examination.",
-    });
-  }
 };
+
+
 
 const getExamHistory = async (req, res) => {
   try {
@@ -391,6 +531,7 @@ const getExamHistory = async (req, res) => {
     res.render("student/examHistory", {
       title: "My Exam History",
       attempts,
+      user: req.session.user,
     });
   } catch (error) {
     console.error("Exam history error:", error);
@@ -401,6 +542,10 @@ const getExamHistory = async (req, res) => {
 
 const getExamResult = async (req, res) => {
   try {
+    if (!mongoose.isValidObjectId(req.params.attemptId)) {
+        return res.status(400).send("Invalid attempt ID.");
+    }
+
     const attempt = await Attempt.findOne({
       _id: req.params.attemptId,
       student: req.session.user.id,
@@ -443,6 +588,7 @@ const getExamResult = async (req, res) => {
 
     res.render("student/examResult", {
       title: "Examination Result",
+      user: req.session.user,
       attempt,
       exam,
       correctAnswers,
@@ -458,6 +604,110 @@ const getExamResult = async (req, res) => {
 };
 
 
+
+// ==========================================
+// AUTOMATICALLY FINALIZE EXPIRED ATTEMPTS
+// ==========================================
+
+
+const finalizeExpiredAttempts = async () => {
+    try {
+        const now = new Date();
+
+        // Locks older than 5 minutes are considered stale
+        const staleLockTime = new Date(
+            now.getTime() - 5 * 60 * 1000
+        );
+
+        // Only process expired attempts without a fresh lock
+        const eligibleAttempts = {
+            status: "in-progress",
+            expiresAt: { $lte: now },
+            $or: [
+                { submissionLockAt: null },
+                { submissionLockAt: { $exists: false } },
+                { submissionLockAt: { $lte: staleLockTime } }
+            ]
+        };
+
+        const expiredAttempts = await Attempt.find(
+            eligibleAttempts
+        ).populate({
+            path: "exam",
+            select: "questions._id questions.correctAnswer questions.marks totalMarks"
+        });
+
+        let finalizedCount = 0;
+
+        for (const attempt of expiredAttempts) {
+
+            let score = 0;
+
+            if (attempt.exam) {
+                for (const question of attempt.exam.questions) {
+
+                    const answer = attempt.answers.find(
+                        item =>
+                            item.questionId &&
+                            item.questionId.toString() ===
+                            question._id.toString()
+                    );
+
+                    if (
+                        answer &&
+                        answer.selectedAnswer === question.correctAnswer
+                    ) {
+                        score += question.marks;
+                    }
+                }
+            }
+
+            // Atomically finalize only if the attempt
+            // is still eligible and no fresh lock exists.
+            const result = await Attempt.findOneAndUpdate(
+                {
+                    _id: attempt._id,
+                    ...eligibleAttempts
+                },
+                {
+                    $set: {
+                        score,
+                        status: "submitted",
+                        submittedAt: now,
+                        submissionLockAt: null,
+                        ...(attempt.exam
+                            ? { totalMarks: attempt.exam.totalMarks }
+                            : {})
+                    }
+                },
+                {
+                    new: true,
+                    runValidators: true
+                }
+            );
+
+            if (result) {
+                finalizedCount++;
+            }
+        }
+
+        if (finalizedCount > 0) {
+            console.log(
+                `${finalizedCount} expired examination(s) finalized.`
+            );
+        }
+
+        return finalizedCount;
+
+    } catch (error) {
+        console.error("Automatic Exam Expiry Error:", error);
+        throw error;
+    }
+};
+
+
+
+
 // ==========================================
 // EXPORT CONTROLLERS
 // ==========================================
@@ -470,5 +720,6 @@ module.exports = {
   saveAnswer,
   submitExam,
   getExamHistory,
-  getExamResult
+  getExamResult,
+  finalizeExpiredAttempts
 };

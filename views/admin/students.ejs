@@ -1,0 +1,191 @@
+
+<div class="students-page">
+
+    <!-- Page Header -->
+    <div class="students-header">
+        <div>
+            <span class="students-eyebrow">ADMINISTRATION</span>
+            <h1>Manage Students</h1>
+            <p>Manage registered students, account status and examination access.</p>
+        </div>
+
+        <a href="/admin/dashboard" class="students-back-btn">
+            &larr; Dashboard
+        </a>
+    </div>
+
+    <!-- Summary -->
+    <div class="students-summary">
+        <div class="students-summary-icon">👨‍🎓</div>
+        <div>
+            <span>Total Registered Students</span>
+            <h2><%= students.length %></h2>
+        </div>
+    </div>
+
+    <!-- Search -->
+    <div class="students-toolbar">
+        <div class="students-search">
+            <span>⌕</span>
+            <input
+                type="text"
+                id="studentSearchInput"
+                placeholder="Search name, email or roll number..."
+                autocomplete="off"
+            >
+        </div>
+
+        <span class="students-count">
+            Showing
+            <strong id="visibleStudentCount"><%= students.length %></strong>
+            of <%= students.length %> students
+        </span>
+    </div>
+
+    <!-- Students Table -->
+    <div class="students-table-container">
+        <table class="students-table">
+
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Student</th>
+                    <th>Email Address</th>
+                    <th>Roll Number</th>
+                    <th>Registered On</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody id="studentsTableBody">
+
+                <% if (students.length === 0) { %>
+
+                    <tr>
+                        <td colspan="7" class="students-empty">
+                            <div class="students-empty-icon">👥</div>
+                            <strong>No students registered yet</strong>
+                            <p>Registered students will appear here.</p>
+                        </td>
+                    </tr>
+
+                <% } else { %>
+
+                    <% students.forEach((student, index) => { %>
+
+                        <tr class="student-row">
+
+                            <!-- Serial Number -->
+                            <td><%= index + 1 %></td>
+
+                            <!-- Student Name -->
+                            <td>
+                                <a
+                                    href="/admin/students/<%= student._id %>"
+                                    class="student-name-link"
+                                >
+                                    <strong><%= student.name %></strong>
+                                </a>
+                            </td>
+
+                            <!-- Email -->
+                            <td><%= student.email %></td>
+
+                            <!-- Roll Number -->
+                            <td>
+                                <%= student.rollNumber || "Not assigned" %>
+                            </td>
+
+                            <!-- Registration Date -->
+                            <td>
+                                <%= student.createdAt
+                                    ? new Date(student.createdAt).toLocaleDateString("en-IN")
+                                    : "N/A" %>
+                            </td>
+
+                            <!-- Account Status -->
+                            <td>
+                                <% if (student.isActive === false) { %>
+
+                                    <span class="student-status inactive">
+                                        <span></span>
+                                        Deactivated
+                                    </span>
+
+                                <% } else { %>
+
+                                    <span class="student-status active">
+                                        <span></span>
+                                        Active
+                                    </span>
+
+                                <% } %>
+                            </td>
+
+                            <!-- Action -->
+                            
+                            <!-- Action -->
+                            <td>
+                                <form
+                                    action="/admin/students/<%= student._id %>/toggle-status"
+                                    method="POST"
+                                    class="student-status-form"
+                                    data-confirm="<%= student.isActive === false
+                                        ? 'Restore this student account?'
+                                        : 'Deactivate this student account?' %>"
+                                >
+
+                                    <!-- CSRF Protection -->
+                                    <input
+                                        type="hidden"
+                                        name="_csrf"
+                                        value="<%= csrfToken %>"
+                                    >
+
+                                    <% if (student.isActive === false) { %>
+
+                                        <button
+                                            type="submit"
+                                            class="student-action-btn restore-btn"
+                                        >
+                                            Restore
+                                        </button>
+
+                                    <% } else { %>
+
+                                        <button
+                                            type="submit"
+                                            class="student-action-btn deactivate-btn"
+                                        >
+                                            Deactivate
+                                        </button>
+
+                                    <% } %>
+
+                                </form>
+                            </td>
+
+
+                        </tr>
+
+                    <% }); %>
+
+                    <!-- No Search Results -->
+                    <tr id="noSearchResults" style="display: none;">
+                        <td colspan="7" class="students-empty">
+                            <div class="students-empty-icon">🔍</div>
+                            <strong>No matching students found</strong>
+                            <p>Try another name, email or roll number.</p>
+                        </td>
+                    </tr>
+
+                <% } %>
+
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+<script src="/js/students.js"></script>

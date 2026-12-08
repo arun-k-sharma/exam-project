@@ -1,0 +1,111 @@
+
+<div class="student-details-page">
+
+    <div class="student-details-header">
+        <div>
+            <h1>Student Details</h1>
+            <p>View student information and examination history.</p>
+        </div>
+
+        <a href="/admin/students" class="students-back-btn">
+            Back to Students
+        </a>
+    </div>
+
+    <div class="student-info-card">
+        <h2><%= student.name %></h2>
+
+        <div class="student-info-grid">
+            <div>
+                <span>Email Address</span>
+                <strong><%= student.email %></strong>
+            </div>
+
+            <div>
+                <span>Roll Number</span>
+                <strong><%= student.rollNumber || "Not assigned" %></strong>
+            </div>
+
+            <div>
+                <span>Registration Date</span>
+                <strong>
+                    <%= student.createdAt
+                        ? new Date(student.createdAt).toLocaleDateString("en-IN")
+                        : "N/A" %>
+                </strong>
+            </div>
+
+            <div>
+                <span>Exams Completed</span>
+                <strong><%= attempts.length %></strong>
+            </div>
+        </div>
+    </div>
+
+    <div class="student-history-section">
+        <h2>Examination History</h2>
+
+        <div class="students-table-container">
+            <table class="students-table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Exam</th>
+                        <th>Subject</th>
+                        <th>Score</th>
+                        <th>Percentage</th>
+                        <th>Submitted On</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <% if (attempts.length === 0) { %>
+                        <tr>
+                            <td colspan="6" class="students-empty">
+                                This student has not completed any exams yet.
+                            </td>
+                        </tr>
+                    <% } else { %>
+                        <% attempts.forEach((attempt, index) => {
+                            const percentage = attempt.totalMarks > 0
+                                ? (attempt.score / attempt.totalMarks) * 100
+                                : 0;
+                        %>
+                            <tr>
+                                <td><%= index + 1 %></td>
+
+                                <td>
+                                    <strong>
+                                        <%= attempt.exam
+                                            ? attempt.exam.title
+                                            : "Exam unavailable" %>
+                                    </strong>
+                                </td>
+
+                                <td>
+                                    <%= attempt.exam
+                                        ? attempt.exam.subject
+                                        : "N/A" %>
+                                </td>
+
+                                <td>
+                                    <%= attempt.score %> /
+                                    <%= attempt.totalMarks %>
+                                </td>
+
+                                <td><%= percentage.toFixed(1) %>%</td>
+
+                                <td>
+                                    <%= attempt.submittedAt
+                                        ? new Date(attempt.submittedAt).toLocaleDateString("en-IN")
+                                        : "N/A" %>
+                                </td>
+                            </tr>
+                        <% }); %>
+                    <% } %>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>

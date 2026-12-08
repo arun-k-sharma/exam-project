@@ -16,6 +16,13 @@
 
     <form action="/admin/exams/create" method="POST" id="examForm">
 
+        <!-- CSRF Protection -->
+        <input
+            type="hidden"
+            name="_csrf"
+            value="<%= csrfToken %>"
+        >
+
         <section class="form-section">
             <h2>Exam Information</h2>
 

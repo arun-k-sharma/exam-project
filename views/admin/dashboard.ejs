@@ -7,24 +7,15 @@
         <h2>ExamPortal</h2>
 
         <nav>
-            <a href="/admin/dashboard" class="active">
-                Dashboard
-            </a>
-
-            <a href="/admin/exams">
-                Manage Exams
-            </a>
-
-            <a href="/admin/exams/results">
-                Examination Results
-            </a>
-
-            <a href="/admin/students">
-                Students
-            </a>
+            <a href="/admin/dashboard" class="active">Dashboard</a>
+            <a href="/admin/exams">Manage Exams</a>
+            <a href="/admin/exams/results">Examination Results</a>
+            <a href="/admin/students">Students</a>
         </nav>
 
         <form action="/logout" method="POST">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
             <button type="submit" class="logout-btn">
                 Logout
             </button>
@@ -32,13 +23,11 @@
 
     </aside>
 
-
     <!-- Main Content -->
     <main class="admin-content">
 
         <!-- Header -->
         <header class="admin-topbar">
-
             <div>
                 <h1>Dashboard</h1>
                 <p>Welcome back, <%= user.name %>!</p>
@@ -47,35 +36,57 @@
             <div class="admin-profile">
                 <span>Admin</span>
             </div>
-
         </header>
 
-
-        <!-- Statistics -->
+        <!-- Main Statistics -->
         <section class="admin-stats">
 
             <div class="admin-stat-card">
                 <h3>Total Students</h3>
-                <p>0</p>
+                <p><%= stats.totalStudents %></p>
             </div>
 
             <div class="admin-stat-card">
                 <h3>Total Exams</h3>
-                <p>0</p>
+                <p><%= stats.totalExams %></p>
             </div>
 
             <div class="admin-stat-card">
                 <h3>Published Exams</h3>
-                <p>0</p>
+                <p><%= stats.publishedExams %></p>
             </div>
 
             <div class="admin-stat-card">
-                <h3>Total Attempts</h3>
-                <p>0</p>
+                <h3>Completed Attempts</h3>
+                <p><%= stats.completedAttempts %></p>
             </div>
 
         </section>
 
+        <!-- Additional Statistics -->
+        <section class="admin-stats">
+
+            <div class="admin-stat-card">
+                <h3>Active Students</h3>
+                <p><%= stats.activeStudents %></p>
+            </div>
+
+            <div class="admin-stat-card">
+                <h3>Deactivated Students</h3>
+                <p><%= stats.deactivatedStudents %></p>
+            </div>
+
+            <div class="admin-stat-card">
+                <h3>Draft Exams</h3>
+                <p><%= stats.draftExams %></p>
+            </div>
+
+            <div class="admin-stat-card">
+                <h3>Average Score</h3>
+                <p><%= stats.averageScore %>%</p>
+            </div>
+
+        </section>
 
         <!-- Quick Actions -->
         <section class="quick-actions">
@@ -105,6 +116,70 @@
                 </a>
 
             </div>
+
+        </section>
+
+        <!-- Recent Activity -->
+        <section class="quick-actions">
+
+            <h2>Recent Examination Submissions</h2>
+
+            <% if (recentAttempts.length === 0) { %>
+
+                <div class="empty-state">
+                    <h3>No completed examinations yet</h3>
+                    <p>Student submissions will appear here.</p>
+                </div>
+
+            <% } else { %>
+
+                <div class="students-table-container">
+                    <table class="students-table">
+
+                        <thead>
+                            <tr>
+                                <th>Student</th>
+                                <th>Exam</th>
+                                <th>Score</th>
+                                <th>Submitted On</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            <% recentAttempts.forEach(attempt => { %>
+
+                                <tr>
+                                    <td>
+                                        <%= attempt.student
+                                            ? attempt.student.name
+                                            : "Deleted Student" %>
+                                    </td>
+
+                                    <td>
+                                        <%= attempt.exam
+                                            ? attempt.exam.title
+                                            : "Deleted Exam" %>
+                                    </td>
+
+                                    <td>
+                                        <%= attempt.score %> /
+                                        <%= attempt.totalMarks %>
+                                    </td>
+
+                                    <td>
+                                        <%= attempt.submittedAt
+                                            ? new Date(attempt.submittedAt).toLocaleDateString("en-IN")
+                                            : "N/A" %>
+                                    </td>
+                                </tr>
+
+                            <% }) %>
+                        </tbody>
+
+                    </table>
+                </div>
+
+            <% } %>
 
         </section>
 

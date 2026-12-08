@@ -44,6 +44,13 @@
                     <% if (exam.status === "draft") { %>
 
                         <form action="/admin/exams/<%= exam._id %>/publish" method="POST">
+
+                            <input
+                                type="hidden"
+                                name="_csrf"
+                                value="<%= csrfToken %>"
+                            >
+
                             <button type="submit" class="publish-btn">
                                 Publish Exam
                             </button>
@@ -52,6 +59,13 @@
                     <% } else { %>
 
                         <form action="/admin/exams/<%= exam._id %>/unpublish" method="POST">
+
+                            <input
+                                type="hidden"
+                                name="_csrf"
+                                value="<%= csrfToken %>"
+                            >
+
                             <button type="submit" class="unpublish-btn">
                                 Unpublish Exam
                             </button>

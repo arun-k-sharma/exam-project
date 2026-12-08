@@ -16,6 +16,13 @@
 
     <form action="/student/profile/edit" method="POST">
 
+      <!-- CSRF Protection -->
+      <input
+        type="hidden"
+        name="_csrf"
+        value="<%= csrfToken %>"
+      >
+
       <div class="profile-form-group">
         <label for="name">Full Name</label>
         <input

@@ -6,7 +6,9 @@ const userSchema = new mongoose.Schema(
         name: {
             type: String,
             required: true,
-            trim: true
+            trim: true,
+            minlength: 2,
+            maxlength: 60
         },
 
         email: {
@@ -14,12 +16,16 @@ const userSchema = new mongoose.Schema(
             required: true,
             unique: true,
             lowercase: true,
-            trim: true
+            trim: true,
+            maxlength: 254,
+            match: /^[^\s@]+@[^\s@]+\.[^\s@]+$/
         },
 
         password: {
             type: String,
-            required: true
+            required: true,
+            minlength: 8,
+            select: false
         },
 
         role: {
@@ -30,7 +36,13 @@ const userSchema = new mongoose.Schema(
 
         rollNumber: {
             type: String,
-            default: null
+            default: null,
+            trim: true
+        },
+
+        isActive: {
+            type: Boolean,
+            default: true
         }
     },
     {

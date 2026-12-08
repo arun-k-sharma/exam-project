@@ -2,7 +2,6 @@
 <div class="dashboard-container">
 
     <!-- Dashboard Header -->
-    
     <header class="dashboard-header">
 
         <div>
@@ -12,11 +11,21 @@
 
         <div class="dashboard-header-actions">
 
+            <a href="/student/profile" class="back-btn">
+                My Profile
+            </a>
+
             <a href="/student/exams" class="back-btn">
                 Available Exams
             </a>
 
             <form action="/logout" method="POST">
+                <input
+                    type="hidden"
+                    name="_csrf"
+                    value="<%= csrfToken %>"
+                >
+
                 <button type="submit" class="logout-btn">
                     Logout
                 </button>
@@ -26,13 +35,10 @@
 
     </header>
 
-
-
     <!-- Dashboard Statistics / Quick Links -->
     <section class="dashboard-stats">
 
         <div class="stat-card">
-
             <h2>Available Exams</h2>
 
             <p>
@@ -42,12 +48,9 @@
             <a href="/student/exams">
                 Explore Exams →
             </a>
-
         </div>
 
-
         <div class="stat-card">
-
             <h2>Exam History</h2>
 
             <p>
@@ -57,26 +60,21 @@
             <a href="/student/exam-history">
                 View History →
             </a>
-
         </div>
 
-
         <div class="stat-card">
-
             <h2>My Profile</h2>
 
             <p>
                 Manage your personal information and account security.
             </p>
 
-            <a href="/student/profile">
+            <a href="/student/profile" class="back-btn">
                 View Profile →
             </a>
-
         </div>
 
     </section>
-
 
     <!-- Examination Portal -->
     <section class="exam-section">
