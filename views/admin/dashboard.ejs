@@ -9,6 +9,8 @@
         <nav>
             <a href="/admin/dashboard" class="active">Dashboard</a>
             <a href="/admin/exams">Manage Exams</a>
+            <a href="/admin/exams/create">Create New Exam</a>
+            <a href="/admin/exams/import">Import Questions from PDF</a>
             <a href="/admin/exams/results">Examination Results</a>
             <a href="/admin/students">Students</a>
         </nav>
@@ -22,6 +24,7 @@
         </form>
 
     </aside>
+
 
     <!-- Main Content -->
     <main class="admin-content">
@@ -37,6 +40,7 @@
                 <span>Admin</span>
             </div>
         </header>
+
 
         <!-- Main Statistics -->
         <section class="admin-stats">
@@ -63,6 +67,7 @@
 
         </section>
 
+
         <!-- Additional Statistics -->
         <section class="admin-stats">
 
@@ -88,6 +93,7 @@
 
         </section>
 
+
         <!-- Quick Actions -->
         <section class="quick-actions">
 
@@ -98,6 +104,11 @@
                 <a href="/admin/exams/create" class="action-card">
                     <h3>Create New Exam</h3>
                     <p>Create a new examination for students.</p>
+                </a>
+
+                <a href="/admin/exams/import" class="action-card">
+                    <h3>Import Questions from PDF</h3>
+                    <p>Upload a question paper, extract MCQs and create an exam draft.</p>
                 </a>
 
                 <a href="/admin/exams" class="action-card">
@@ -119,6 +130,7 @@
 
         </section>
 
+
         <!-- Recent Activity -->
         <section class="quick-actions">
 
@@ -134,6 +146,7 @@
             <% } else { %>
 
                 <div class="students-table-container">
+
                     <table class="students-table">
 
                         <thead>
@@ -146,9 +159,11 @@
                         </thead>
 
                         <tbody>
+
                             <% recentAttempts.forEach(attempt => { %>
 
                                 <tr>
+
                                     <td>
                                         <%= attempt.student
                                             ? attempt.student.name
@@ -171,12 +186,15 @@
                                             ? new Date(attempt.submittedAt).toLocaleDateString("en-IN")
                                             : "N/A" %>
                                     </td>
+
                                 </tr>
 
                             <% }) %>
+
                         </tbody>
 
                     </table>
+
                 </div>
 
             <% } %>

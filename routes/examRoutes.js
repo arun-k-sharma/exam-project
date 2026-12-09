@@ -16,6 +16,47 @@ const {
     getAdminAttemptReview
 } = require("../controllers/examController");
 
+const uploadQuestionPaper = require("../middleware/pdfUpload");
+
+
+// Route to preview PDF text before saving the exam
+const {
+    previewPdfText,
+    saveImportedExam
+} = require("../controllers/pdfImportController");
+
+
+
+// Save reviewed PDF questions as exam draft
+router.post(
+    "/import/save",
+    isAuthenticated,
+    isAdmin,
+    saveImportedExam
+);
+
+// Display PDF question importer
+router.get(
+    "/import",
+    isAuthenticated,
+    isAdmin,
+    (req, res) => {
+        res.render("admin/importQuestions", {
+            title: "Import Questions from PDF",
+            user: req.session.user
+        });
+    }
+);
+
+// Upload PDF and extract text
+router.post(
+    "/import/preview",
+    isAuthenticated,
+    isAdmin,
+    uploadQuestionPaper,
+    previewPdfText
+);
+
 
 // Route to get all results for admin
 router.get(

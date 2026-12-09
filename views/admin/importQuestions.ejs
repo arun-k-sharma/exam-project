@@ -1,0 +1,930 @@
+
+<div class="page-container">
+
+    <h2>Import Questions from PDF</h2>
+    <p>Upload a question paper and automatically extract MCQs.</p>
+
+    <!-- PDF Upload -->
+    <form id="pdfUploadForm">
+        <div class="form-group">
+            <label for="questionPaper">Select Question Paper (PDF)</label>
+            <input
+                type="file"
+                id="questionPaper"
+                name="questionPaper"
+                accept=".pdf,application/pdf"
+                required
+            >
+        </div>
+
+        <button type="submit" id="uploadButton">
+            Upload and Extract Questions
+        </button>
+    </form>
+
+    <p id="statusMessage" role="status"></p>
+
+    <!-- Extraction Results -->
+    <section id="resultSection" hidden>
+
+        <hr>
+
+        <h3>Extraction Summary</h3>
+        <p id="fileInformation"></p>
+
+        <div class="summary-cards">
+            <div>
+                <strong id="totalQuestions">0</strong>
+                <span>Total Questions</span>
+            </div>
+
+            <div>
+                <strong id="validQuestions">0</strong>
+                <span>Valid Questions</span>
+            </div>
+
+            <div>
+                <strong id="needsReview">0</strong>
+                <span>Needs Review</span>
+            </div>
+        </div>
+
+        <!-- Exam Details -->
+        <hr>
+
+        <h3>Exam Details</h3>
+        <p>Enter the details of the examination you are creating.</p>
+
+        <div class="exam-details">
+
+            <div class="form-group">
+                <label for="examTitle">Exam Title *</label>
+                <input
+                    type="text"
+                    id="examTitle"
+                    maxlength="150"
+                    placeholder="Example: CCC Practice Test 1"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="examSubject">Subject *</label>
+                <input
+                    type="text"
+                    id="examSubject"
+                    maxlength="100"
+                    placeholder="Example: Computer Fundamentals"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="examDuration">Duration (minutes) *</label>
+                <input
+                    type="number"
+                    id="examDuration"
+                    min="1"
+                    step="1"
+                    placeholder="Example: 30"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="examDescription">Description</label>
+                <textarea
+                    id="examDescription"
+                    maxlength="1000"
+                    placeholder="Optional exam instructions or description"
+                ></textarea>
+            </div>
+
+        </div>
+
+        <!-- Question Review -->
+        <hr>
+
+        <h3>Review Extracted Questions</h3>
+
+        <p>
+            Check the question, all four options, correct answer
+            and marks before saving.
+        </p>
+
+        <div id="questionsContainer"></div>
+
+        <!-- Save Exam -->
+        <hr>
+
+        <div class="save-section">
+            <h3>Save Examination</h3>
+
+            <p>
+                Your examination will be saved as a draft.
+                It will not be visible to students until you publish it.
+            </p>
+
+            <button type="button" id="saveExamButton" disabled>
+                Save as Draft
+            </button>
+
+            <p id="saveStatus" role="status"></p>
+        </div>
+
+        <!-- Original PDF Text -->
+        <details>
+            <summary>View original extracted PDF text</summary>
+            <pre id="extractedText"></pre>
+        </details>
+
+    </section>
+
+</div>
+
+
+<style>
+    
+/* =====================================
+   PDF IMPORT PAGE
+===================================== */
+
+.page-container {
+    width: min(1100px, 94%);
+    margin: 30px auto;
+    color: #1e293b;
+}
+
+.page-container h2 {
+    font-size: 28px;
+    font-weight: 750;
+    color: #172554;
+    margin-bottom: 8px;
+}
+
+.page-container h3 {
+    font-size: 21px;
+    color: #1e293b;
+    margin: 28px 0 12px;
+}
+
+.page-container > p {
+    color: #64748b;
+    line-height: 1.6;
+}
+
+
+/* =====================================
+   PDF UPLOAD AREA
+===================================== */
+
+#pdfUploadForm {
+    background: #ffffff;
+    border: 2px dashed #cbd5e1;
+    border-radius: 14px;
+    padding: 30px;
+    margin: 25px 0;
+    transition: border-color 0.2s, background 0.2s;
+}
+
+#pdfUploadForm:hover {
+    border-color: #6366f1;
+    background: #f8faff;
+}
+
+#pdfUploadForm .form-group {
+    margin-bottom: 20px;
+}
+
+#pdfUploadForm label {
+    display: block;
+    font-weight: 650;
+    margin-bottom: 12px;
+    color: #334155;
+}
+
+#questionPaper {
+    width: 100%;
+    padding: 14px;
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 9px;
+    cursor: pointer;
+    box-sizing: border-box;
+}
+
+#questionPaper::file-selector-button {
+    background: #e0e7ff;
+    color: #3730a3;
+    border: none;
+    padding: 9px 14px;
+    border-radius: 7px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-right: 12px;
+}
+
+
+/* =====================================
+   BUTTONS
+===================================== */
+
+.page-container button {
+    background: #4338ca;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 12px 22px;
+    font-size: 14px;
+    font-weight: 650;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.2s;
+}
+
+.page-container button:hover {
+    background: #3730a3;
+    transform: translateY(-1px);
+}
+
+.page-container button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+
+/* =====================================
+   STATUS MESSAGE
+===================================== */
+
+#statusMessage {
+    font-weight: 600;
+    margin: 16px 0;
+    color: #4338ca;
+}
+
+
+/* =====================================
+   EXTRACTION SUMMARY
+===================================== */
+
+#resultSection {
+    margin-top: 35px;
+}
+
+#resultSection hr {
+    border: none;
+    border-top: 1px solid #e2e8f0;
+    margin: 30px 0;
+}
+
+.summary-cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    margin: 22px 0 30px;
+}
+
+.summary-cards div {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04);
+}
+
+.summary-cards strong {
+    font-size: 30px;
+    color: #4338ca;
+}
+
+.summary-cards span {
+    font-size: 13px;
+    color: #64748b;
+    font-weight: 600;
+}
+
+
+/* =====================================
+   QUESTION REVIEW CARDS
+===================================== */
+
+.question-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-left: 4px solid #6366f1;
+    border-radius: 12px;
+    padding: 24px;
+    margin: 20px 0;
+    box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04);
+}
+
+.question-card h4 {
+    color: #3730a3;
+    font-size: 17px;
+    margin: 0 0 20px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.question-card label {
+    display: block;
+    margin: 15px 0 7px;
+    font-weight: 650;
+    font-size: 13px;
+    color: #475569;
+}
+
+.question-card input,
+.question-card textarea,
+.question-card select {
+    width: 100%;
+    padding: 11px 13px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 14px;
+    color: #1e293b;
+    background: #ffffff;
+    box-sizing: border-box;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.question-card input:focus,
+.question-card textarea:focus,
+.question-card select:focus {
+    border-color: #6366f1;
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12);
+}
+
+.question-card textarea {
+    min-height: 85px;
+    resize: vertical;
+    font-family: inherit;
+}
+
+.question-card .question-marks {
+    max-width: 160px;
+}
+
+
+/* =====================================
+   QUESTION VALIDATION
+===================================== */
+
+.question-status {
+    margin-top: 16px;
+    padding: 11px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.question-status.valid {
+    color: #166534;
+    background: #dcfce7;
+}
+
+.question-status.invalid {
+    color: #92400e;
+    background: #fef3c7;
+}
+
+
+/* =====================================
+   ORIGINAL PDF TEXT
+===================================== */
+
+.page-container details {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 16px;
+    margin: 25px 0;
+}
+
+.page-container summary {
+    color: #3730a3;
+    font-weight: 650;
+    cursor: pointer;
+}
+
+#extractedText {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    max-height: 400px;
+    overflow-y: auto;
+    padding: 18px;
+    margin-top: 15px;
+    background: #0f172a;
+    color: #e2e8f0;
+    border-radius: 8px;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+
+/* =====================================
+   RESPONSIVE DESIGN
+===================================== */
+
+@media (max-width: 700px) {
+
+    .page-container h2 {
+        font-size: 23px;
+    }
+
+    .summary-cards {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .summary-cards div {
+        padding: 16px;
+    }
+
+    .question-card {
+        padding: 16px;
+    }
+
+    #pdfUploadForm {
+        padding: 18px;
+    }
+
+    .page-container button {
+        width: 100%;
+    }
+}
+
+/* Keep hidden sections hidden */
+#resultSection[hidden] {
+    display: none !important;
+}
+
+</style>
+
+
+<script>
+    const form = document.getElementById("pdfUploadForm");
+    const fileInput = document.getElementById("questionPaper");
+    const uploadButton = document.getElementById("uploadButton");
+
+    const statusMessage = document.getElementById("statusMessage");
+    const saveStatus = document.getElementById("saveStatus");
+
+    const resultSection = document.getElementById("resultSection");
+    const questionsContainer = document.getElementById("questionsContainer");
+
+    const saveExamButton = document.getElementById("saveExamButton");
+
+    // Create a safe HTML element
+    function createElement(tag, text = "") {
+        const element = document.createElement(tag);
+        element.textContent = text;
+        return element;
+    }
+
+    // Create a labeled input field
+    function createField(labelText, value, type = "text") {
+        const wrapper = document.createElement("div");
+
+        const label = createElement("label", labelText);
+
+        const input = document.createElement(
+            type === "textarea" ? "textarea" : "input"
+        );
+
+        if (type !== "textarea") {
+            input.type = type;
+        }
+
+        input.value = value ?? "";
+
+        wrapper.append(label, input);
+
+        return { wrapper, input };
+    }
+
+    // Validate an individual question
+    function validateQuestion(card) {
+        const questionText =
+            card.querySelector(".question-text").value.trim();
+
+        const options = [
+            ...card.querySelectorAll(".question-option")
+        ];
+
+        const correctAnswer =
+            card.querySelector(".correct-answer").value;
+
+        const marksValue =
+            card.querySelector(".question-marks").value;
+
+        const marks = Number(marksValue);
+
+        const issues = [];
+
+        if (!questionText) {
+            issues.push("Question text is missing.");
+        }
+
+        if (questionText.length > 1000) {
+            issues.push("Question text cannot exceed 1000 characters.");
+        }
+
+        if (options.some(option => !option.value.trim())) {
+            issues.push("All four options are required.");
+        }
+
+        if (!["0", "1", "2", "3"].includes(correctAnswer)) {
+            issues.push("Select the correct answer.");
+        }
+
+        if (
+            marksValue.trim() === "" ||
+            !Number.isSafeInteger(marks) ||
+            marks < 1
+        ) {
+            issues.push("Marks must be a positive integer.");
+        }
+
+        const status = card.querySelector(".question-status");
+
+        status.textContent = issues.length
+            ? "Needs review: " + issues.join(" ")
+            : "Question looks valid.";
+
+        status.className = issues.length
+            ? "question-status invalid"
+            : "question-status valid";
+
+        return issues.length === 0;
+    }
+
+    // Create a question review card
+    function createQuestionCard(question, index) {
+        const card = document.createElement("div");
+
+        card.className = "question-card";
+
+        const heading = createElement(
+            "h4",
+            `Question ${question.questionNumber || index + 1}`
+        );
+
+        card.appendChild(heading);
+
+        // Question text
+        const questionField = createField(
+            "Question Text",
+            question.questionText,
+            "textarea"
+        );
+
+        questionField.input.className = "question-text";
+
+        card.appendChild(questionField.wrapper);
+
+        // Four options
+        ["A", "B", "C", "D"].forEach((letter, optionIndex) => {
+            const optionField = createField(
+                `Option ${letter}`,
+                question.options[optionIndex] || ""
+            );
+
+            optionField.input.className = "question-option";
+
+            card.appendChild(optionField.wrapper);
+        });
+
+        // Correct answer selector
+        const answerWrapper = document.createElement("div");
+
+        const answerLabel = createElement(
+            "label",
+            "Correct Answer"
+        );
+
+        const answerSelect = document.createElement("select");
+
+        answerSelect.className = "correct-answer";
+
+        const placeholder = createElement(
+            "option",
+            "Select correct answer"
+        );
+
+        placeholder.value = "";
+
+        answerSelect.appendChild(placeholder);
+
+        ["A", "B", "C", "D"].forEach((letter, optionIndex) => {
+            const option = createElement(
+                "option",
+                `${letter} - Option ${letter}`
+            );
+
+            option.value = String(optionIndex);
+
+            answerSelect.appendChild(option);
+        });
+
+        if (
+            Number.isInteger(question.correctAnswer) &&
+            question.correctAnswer >= 0 &&
+            question.correctAnswer <= 3
+        ) {
+            answerSelect.value = String(question.correctAnswer);
+        }
+
+        answerWrapper.append(answerLabel, answerSelect);
+
+        card.appendChild(answerWrapper);
+
+        // Marks
+        const marksField = createField(
+            "Marks",
+            question.marks ?? 1,
+            "number"
+        );
+
+        marksField.input.min = "1";
+        marksField.input.step = "1";
+        marksField.input.className = "question-marks";
+
+        card.appendChild(marksField.wrapper);
+
+        // Validation status
+        const status = createElement("p");
+
+        status.className = "question-status";
+
+        card.appendChild(status);
+
+        // Revalidate whenever admin edits
+        card.querySelectorAll("input, textarea, select").forEach(field => {
+            field.addEventListener("input", updateSummary);
+            field.addEventListener("change", updateSummary);
+        });
+
+        validateQuestion(card);
+
+        return card;
+    }
+
+    // Render extracted questions
+    function renderQuestions(data) {
+        questionsContainer.replaceChildren();
+
+        data.forEach((question, index) => {
+            const card = createQuestionCard(question, index);
+            questionsContainer.appendChild(card);
+        });
+
+        updateSummary();
+    }
+
+    // Validate exam details
+    function validateExamDetails() {
+        const title = document.getElementById("examTitle").value.trim();
+        const subject = document.getElementById("examSubject").value.trim();
+        const durationValue =
+            document.getElementById("examDuration").value;
+
+        const description =
+            document.getElementById("examDescription").value;
+
+        const duration = Number(durationValue);
+
+        return (
+            title.length > 0 &&
+            title.length <= 150 &&
+            subject.length > 0 &&
+            subject.length <= 100 &&
+            durationValue.trim() !== "" &&
+            Number.isSafeInteger(duration) &&
+            duration >= 1 &&
+            description.length <= 1000
+        );
+    }
+
+    // Update question counts and save button state
+    function updateSummary() {
+        const cards = [
+            ...questionsContainer.querySelectorAll(".question-card")
+        ];
+
+        const validCount = cards.filter(card =>
+            validateQuestion(card)
+        ).length;
+
+        document.getElementById("totalQuestions").textContent =
+            cards.length;
+
+        document.getElementById("validQuestions").textContent =
+            validCount;
+
+        document.getElementById("needsReview").textContent =
+            cards.length - validCount;
+
+        const allQuestionsValid =
+            cards.length >= 1 &&
+            cards.length <= 100 &&
+            validCount === cards.length;
+
+        saveExamButton.disabled = !(
+            allQuestionsValid && validateExamDetails()
+        );
+    }
+
+    // Revalidate when exam details change
+    document.querySelectorAll(
+        "#examTitle, #examSubject, #examDuration, #examDescription"
+    ).forEach(field => {
+        field.addEventListener("input", updateSummary);
+        field.addEventListener("change", updateSummary);
+    });
+
+    // Get CSRF token
+    function getCsrfToken() {
+        return document
+            .querySelector('meta[name="csrf-token"]')
+            ?.getAttribute("content");
+    }
+
+    // Upload and extract PDF
+    form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        const file = fileInput.files[0];
+
+        if (!file) {
+            statusMessage.textContent = "Please select a PDF file.";
+            return;
+        }
+
+        const csrfToken = getCsrfToken();
+
+        if (!csrfToken) {
+            statusMessage.textContent =
+                "Security token missing. Refresh the page.";
+            return;
+        }
+
+        // Clear previous extraction to prevent saving stale questions
+        resultSection.hidden = true;
+        questionsContainer.replaceChildren();
+        saveStatus.textContent = "";
+        saveExamButton.disabled = true;
+
+        const formData = new FormData();
+
+        formData.append("questionPaper", file);
+
+        uploadButton.disabled = true;
+        uploadButton.textContent = "Extracting...";
+
+        statusMessage.textContent = "Processing PDF...";
+
+        try {
+            const response = await fetch(
+                "/admin/exams/import/preview",
+                {
+                    method: "POST",
+                    headers: {
+                        "X-CSRF-Token": csrfToken
+                    },
+                    body: formData
+                }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    data.message || "PDF processing failed."
+                );
+            }
+
+            document.getElementById("fileInformation").textContent =
+                `File: ${data.filename} | Characters: ${data.characterCount}`;
+
+            document.getElementById("extractedText").textContent =
+                data.text || "";
+
+            renderQuestions(data.questions || []);
+
+            resultSection.hidden = false;
+
+            statusMessage.textContent =
+                "Questions extracted successfully. Please review them.";
+
+        } catch (error) {
+            statusMessage.textContent = error.message;
+
+        } finally {
+            uploadButton.disabled = false;
+            uploadButton.textContent = "Upload and Extract Questions";
+        }
+    });
+
+    // Save examination as draft
+    saveExamButton.addEventListener("click", async () => {
+        updateSummary();
+
+        if (saveExamButton.disabled) {
+            saveStatus.textContent =
+                "Please complete the exam details and fix all invalid questions.";
+            return;
+        }
+
+        const csrfToken = getCsrfToken();
+
+        if (!csrfToken) {
+            saveStatus.textContent =
+                "Security token missing. Refresh the page.";
+            return;
+        }
+
+        const questions = [
+            ...questionsContainer.querySelectorAll(".question-card")
+        ].map(card => ({
+            questionText: card
+                .querySelector(".question-text")
+                .value.trim(),
+
+            options: [
+                ...card.querySelectorAll(".question-option")
+            ].map(option => option.value.trim()),
+
+            correctAnswer: Number(
+                card.querySelector(".correct-answer").value
+            ),
+
+            marks: Number(
+                card.querySelector(".question-marks").value
+            )
+        }));
+
+        const examData = {
+            title: document.getElementById("examTitle").value.trim(),
+
+            subject: document.getElementById("examSubject").value.trim(),
+
+            duration: Number(
+                document.getElementById("examDuration").value
+            ),
+
+            description: document
+                .getElementById("examDescription")
+                .value.trim(),
+
+            questions
+        };
+
+        saveExamButton.disabled = true;
+        saveExamButton.textContent = "Saving...";
+
+        saveStatus.textContent = "Saving your examination as a draft...";
+
+        try {
+            const response = await fetch(
+                "/admin/exams/import/save",
+                {
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-CSRF-Token": csrfToken
+                    },
+
+                    body: JSON.stringify(examData)
+                }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    data.message || "Unable to save examination."
+                );
+            }
+
+            saveStatus.textContent =
+                "Exam draft created successfully! Redirecting...";
+
+            window.location.href =
+                data.redirectUrl || "/admin/exams";
+
+        } catch (error) {
+            saveStatus.textContent = error.message;
+
+            saveExamButton.disabled = false;
+            saveExamButton.textContent = "Save as Draft";
+        }
+    });
+
+</script>
