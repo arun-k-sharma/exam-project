@@ -1,6 +1,56 @@
 
 <div class="exam-form-container">
 
+    <!-- Prepare saved answers safely -->
+    <%
+        const savedAnswers = Array.isArray(attempt.answers)
+            ? attempt.answers
+            : [];
+
+        const questions = Array.isArray(attempt.exam.questions)
+            ? attempt.exam.questions
+            : [];
+
+        const totalQuestions = questions.length;
+
+        // Store only valid saved answers.
+        // Null and undefined answers must never select option 0.
+        const selectedAnswerByQuestion = new Map();
+
+        questions.forEach(question => {
+            const savedAnswer = savedAnswers.find(answer =>
+                answer.questionId &&
+                String(answer.questionId) === String(question._id)
+            );
+
+            if (
+                savedAnswer &&
+                savedAnswer.selectedAnswer !== null &&
+                savedAnswer.selectedAnswer !== undefined
+            ) {
+                const selectedIndex = Number(savedAnswer.selectedAnswer);
+                const options = Array.isArray(question.options)
+                    ? question.options
+                    : [];
+
+                if (
+                    Number.isInteger(selectedIndex) &&
+                    selectedIndex >= 0 &&
+                    selectedIndex < options.length
+                ) {
+                    selectedAnswerByQuestion.set(
+                        String(question._id),
+                        selectedIndex
+                    );
+                }
+            }
+        });
+
+        const answeredCount = selectedAnswerByQuestion.size;
+        const unansweredCount = totalQuestions - answeredCount;
+    %>
+
+    <!-- Exam heading and timer -->
     <div class="page-heading">
         <div>
             <h1><%= attempt.exam.title %></h1>
@@ -8,15 +58,18 @@
         </div>
 
         <div
-                class="exam-timer"
-                id="examTimer"
-                data-expires-at="<%= expiresAt.toISOString() %>"
-            >
-                Time: <span id="timer">Loading...</span>
+            class="exam-timer"
+            id="examTimer"
+            data-expires-at="<%= expiresAt.toISOString() %>"
+        >
+            Time: <span id="timer">Loading...</span>
         </div>
     </div>
 
-    <p id="saveStatus">Your answers will be saved automatically.</p>
+    <!-- Auto-save status -->
+    <p id="saveStatus">
+        Your answers will be saved automatically.
+    </p>
 
     <form
         id="attemptForm"
@@ -24,57 +77,181 @@
         autocomplete="off"
     >
 
-        <% attempt.exam.questions.forEach((question, index) => { %>
+        <div class="exam-layout">
 
-            <div class="question-card">
+            <!-- MAIN QUESTION AREA -->
+            <div class="exam-question-area">
 
-                <h3>Question <%= index + 1 %></h3>
+                <div class="exam-progress">
+                    <span id="questionCounter">
+                        Question 1 of <%= totalQuestions %>
+                    </span>
+                </div>
 
-                <p>
-                    <strong><%= question.questionText %></strong>
-                </p>
+                <!-- QUESTIONS -->
+                <% questions.forEach((question, index) => {
+                    const selectedAnswer = selectedAnswerByQuestion.get(
+                        String(question._id)
+                    );
+                %>
 
-                <div class="exam-options">
+                    <div
+                        class="question-card"
+                        data-question-index="<%= index %>"
+                        style="<%= index === 0 ? '' : 'display: none;' %>"
+                    >
 
-                    <% question.options.forEach((option, optionIndex) => { %>
+                        <h3>Question <%= index + 1 %></h3>
 
-                        <label class="exam-option">
+                        <p>
+                            <strong><%= question.questionText %></strong>
+                        </p>
 
-                            <input
-                                type="radio"
-                                name="question_<%= question._id %>"
-                                value="<%= optionIndex %>"
-                                data-question-id="<%= question._id %>"
-                                <%= attempt.answers.some(answer =>
-                                    answer.questionId &&
-                                    question._id &&
-                                    String(answer.questionId) === String(question._id) &&
-                                    answer.selectedAnswer === optionIndex
-                                ) ? "checked" : "" %>
-                            >
+                        <!-- OPTIONS -->
+                        <div class="exam-options">
 
-                            <%= option %>
+                            <% (question.options || []).forEach((option, optionIndex) => { %>
 
-                        </label>
+                                <label class="exam-option">
 
-                    <% }) %>
+                                    <input
+                                        type="radio"
+                                        name="question_<%= question._id %>"
+                                        value="<%= optionIndex %>"
+                                        data-question-id="<%= question._id %>"
+                                        <%= selectedAnswer === optionIndex ? "checked" : "" %>
+                                    >
+
+                                    <%= option %>
+
+                                </label>
+
+                            <% }) %>
+
+                        </div>
+
+                    </div>
+
+                <% }) %>
+
+                <!-- PREVIOUS AND NEXT NAVIGATION -->
+                <div class="question-navigation">
+
+                    <button
+                        type="button"
+                        id="previousQuestionBtn"
+                        class="publish-btn"
+                        disabled
+                    >
+                        Previous
+                    </button>
+
+                    <button
+                        type="button"
+                        id="nextQuestionBtn"
+                        class="publish-btn"
+                        <%= totalQuestions <= 1 ? "disabled" : "" %>
+                    >
+                        Next
+                    </button>
 
                 </div>
 
             </div>
 
-        <% }) %>
+            <!-- QUESTION PALETTE SIDEBAR -->
+            <aside class="question-palette">
 
-        <button
-            type="button"
-            class="publish-btn"
-            id="submitExamBtn"
-        >
-            Submit Examination
-        </button>
+                <h3>Question Palette</h3>
+
+                <p class="palette-description">
+                    Click a number to visit that question.
+                </p>
+
+                <!-- NUMBERED QUESTION GRID -->
+                <div class="question-grid" id="questionGrid">
+
+                    <% questions.forEach((question, index) => { %>
+
+                        <button
+                            type="button"
+                            class="question-number <%= index === 0 ? 'current' : 'not-visited' %>"
+                            data-target-index="<%= index %>"
+                            aria-label="Go to question <%= index + 1 %>"
+                            aria-current="<%= index === 0 ? 'step' : 'false' %>"
+                        >
+                            <%= index + 1 %>
+                        </button>
+
+                    <% }) %>
+
+                </div>
+
+                <!-- COLOR LEGEND -->
+                <div class="palette-legend">
+
+                    <div>
+                        <span class="legend-dot answered"></span>
+                        Answered
+                    </div>
+
+                    <div>
+                        <span class="legend-dot visited"></span>
+                        Visited
+                    </div>
+
+                    <div>
+                        <span class="legend-dot not-visited"></span>
+                        Not Visited
+                    </div>
+
+                    <div>
+                        <span class="legend-dot current"></span>
+                        Current
+                    </div>
+
+                </div>
+
+                <!-- QUESTION SUMMARY -->
+                <div class="palette-summary">
+
+                    <p>
+                        Answered:
+                        <strong id="answeredCount"><%= answeredCount %></strong>
+                    </p>
+
+                    <p>
+                        Not answered:
+                        <strong id="unansweredCount"><%= unansweredCount %></strong>
+                    </p>
+
+                    <p>
+                        Total questions:
+                        <strong><%= totalQuestions %></strong>
+                    </p>
+
+                </div>
+
+            </aside>
+
+        </div>
+
+        <!-- SUBMIT EXAMINATION -->
+        <div class="exam-submit-area">
+
+            <button
+                type="button"
+                class="publish-btn"
+                id="submitExamBtn"
+            >
+                Submit Examination
+            </button>
+
+        </div>
 
     </form>
 
 </div>
 
+<!-- EXAM JAVASCRIPT -->
 <script src="/js/attempt.js"></script>

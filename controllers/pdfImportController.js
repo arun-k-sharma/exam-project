@@ -1,6 +1,11 @@
+
 const { PDFParse } = require("pdf-parse");
 const { parseMcqText } = require("../utils/questionParser");
 const Exam = require("../models/Exam");
+
+// ==========================================
+// 1. PREVIEW PDF TEXT
+// ==========================================
 
 const previewPdfText = async (req, res) => {
 
@@ -11,7 +16,7 @@ const previewPdfText = async (req, res) => {
         });
     }
 
-    // Verify the actual PDF file signature
+    // Verify actual PDF signature.
     const fileSignature = req.file.buffer
         .subarray(0, 5)
         .toString();
@@ -31,27 +36,34 @@ const previewPdfText = async (req, res) => {
             data: req.file.buffer
         });
 
+        // Extract original embedded PDF text.
+        // Automatic OCR replacement is intentionally disabled.
         const result = await parser.getText();
 
         const extractedText = (result.text || "").trim();
-
-        const parsedResult = parseMcqText(extractedText);
 
         if (!extractedText) {
             return res.status(422).json({
                 success: false,
                 message:
-                    "No selectable text found. This PDF may be scanned. OCR support will be added separately."
+                    "This PDF has no selectable text. Image-only PDFs need a separate OCR review process."
             });
         }
 
+        // Parse original extracted text.
+        const parsedResult = parseMcqText(extractedText);
+
         return res.status(200).json({
+
             success: true,
-            message: "PDF questions extracted successfully.",
+
+            message: "PDF text extracted. Please review the questions.",
 
             filename: req.file.originalname,
 
             characterCount: extractedText.length,
+
+            extractionMethod: "embedded-text",
 
             text: extractedText,
 
@@ -61,7 +73,13 @@ const previewPdfText = async (req, res) => {
 
             validQuestions: parsedResult.validQuestions,
 
-            needsReview: parsedResult.needsReview
+            needsReview: parsedResult.needsReview,
+
+            answerKeyDetected: parsedResult.answerKeyDetected,
+
+            warning:
+                "Automatic OCR is disabled to prevent false question detection. Hindi characters may still need manual correction."
+
         });
 
     } catch (error) {
@@ -70,8 +88,7 @@ const previewPdfText = async (req, res) => {
 
         return res.status(422).json({
             success: false,
-            message:
-                "Unable to extract text from this PDF."
+            message: "Unable to extract text from this PDF."
         });
 
     } finally {
@@ -83,12 +100,13 @@ const previewPdfText = async (req, res) => {
                 console.error("PDF cleanup error:", error);
             }
         }
+
     }
 };
 
 
 // ==========================================
-// SAVE IMPORTED QUESTIONS AS EXAM DRAFT
+// 2. SAVE IMPORTED QUESTIONS AS EXAM DRAFT
 // ==========================================
 
 const saveImportedExam = async (req, res) => {
@@ -103,7 +121,7 @@ const saveImportedExam = async (req, res) => {
             questions
         } = req.body;
 
-        // Validate basic exam details
+        // Validate basic exam details.
         if (
             typeof title !== "string" ||
             typeof subject !== "string" ||
@@ -139,7 +157,7 @@ const saveImportedExam = async (req, res) => {
             });
         }
 
-        // Validate duration
+        // Validate duration.
         const examDuration = Number(duration);
 
         if (
@@ -153,7 +171,7 @@ const saveImportedExam = async (req, res) => {
             });
         }
 
-        // Validate question count
+        // Validate question count.
         if (
             !Array.isArray(questions) ||
             questions.length < 1 ||
@@ -165,7 +183,7 @@ const saveImportedExam = async (req, res) => {
             });
         }
 
-        // Validate and sanitize questions
+        // Validate and sanitize questions.
         const validatedQuestions = [];
 
         for (const question of questions) {
@@ -216,6 +234,7 @@ const saveImportedExam = async (req, res) => {
             }
 
             validatedQuestions.push({
+
                 questionText: question.questionText.trim(),
 
                 options: question.options.map(
@@ -225,10 +244,12 @@ const saveImportedExam = async (req, res) => {
                 correctAnswer,
 
                 marks
+
             });
+
         }
 
-        // Calculate total marks on the server
+        // Calculate total marks on the server.
         const totalMarks = validatedQuestions.reduce(
             (total, question) => total + question.marks,
             0
@@ -241,25 +262,41 @@ const saveImportedExam = async (req, res) => {
             });
         }
 
-        // Create exam draft
+        // Create exam draft.
         const exam = await Exam.create({
+
             title: title.trim(),
+
             subject: subject.trim(),
+
             description: description?.trim() || "",
+
             duration: examDuration,
+
             questions: validatedQuestions,
+
             totalMarks,
+
             createdBy: req.session.user.id,
+
             status: "draft"
+
         });
 
         return res.status(201).json({
+
             success: true,
+
             message: "Exam draft created successfully.",
+
             examId: exam._id,
+
             totalQuestions: validatedQuestions.length,
+
             totalMarks,
+
             redirectUrl: "/admin/exams"
+
         });
 
     } catch (error) {
@@ -271,13 +308,19 @@ const saveImportedExam = async (req, res) => {
             error.name === "CastError";
 
         return res.status(isValidationError ? 400 : 500).json({
+
             success: false,
+
             message: isValidationError
                 ? error.message
                 : "Unable to save exam. Please try again."
+
         });
+
     }
+
 };
+
 
 module.exports = {
     previewPdfText,

@@ -10,7 +10,7 @@ function parseMcqText(rawText) {
         .map(line => line.replace(/\s+/g, " ").trim())
         .filter(Boolean);
 
-    // 2. Detect separate answer-key section
+    // 2. Detect answer-key section
     const answerKeyHeadingRegex =
         /^(?:answer\s*key|key\s*answers|answers\s*key|correct\s*answers|answer\s*sheet)\s*[:\-]?\s*$/i;
 
@@ -28,28 +28,19 @@ function parseMcqText(rawText) {
         ? lines.slice(answerKeyIndex + 1)
         : [];
 
-    // 3. Recognize question numbering
+    // 3. Question numbering
     const questionStartRegex =
         /^(?:(?:Q(?:uestion)?\.?\s*)(?:No\.?\s*)?)?\(?(\d{1,3})\)?\s*[.):]\s*(.*)$/i;
 
-    // 4. Recognize option formats
-    // A. / A) / (A) / A: / Option A)
+    // 4. Option markers
     const optionMarkerRegex =
         /(?:^|\s)(?:Option\s*)?(?:\(([A-D])\)|([A-D])\s*[.):])\s*/gi;
 
-    // 5. Recognize inline answers
+    // 5. Inline answers
     const answerRegex =
         /\b(?:correct\s*answer|answer|ans)\s*(?:is\s*)?[:.)-]?\s*\(?([A-D])\)?\b/i;
 
-    // 6. Parse separate answer-key entries
-    // Supports:
-    // 1. B
-    // 2-A
-    // 3) D
-    // (4) C
-    // 5 B
-    // 1. B, 2. A, 3. D
-
+    // 6. Parse answer key
     function parseAnswerKey(keyLines) {
 
         const answerMap = new Map();
@@ -83,26 +74,24 @@ function parseMcqText(rawText) {
 
     const answerKeyMap = parseAnswerKey(answerKeyLines);
 
-    // 7. Extract option segments
+    // 7. Extract options
     function extractOptionSegments(line) {
 
-        const matches = [
-            ...line.matchAll(optionMarkerRegex)
-        ];
+        const matches = [...line.matchAll(optionMarkerRegex)];
 
-        if (matches.length === 0) {
+        if (!matches.length) {
             return null;
         }
 
-        // A single option marker must start the line.
-        // Multiple markers may indicate inline options.
         if (matches.length === 1 && matches[0].index !== 0) {
             return null;
         }
 
         return matches.map((match, index) => {
 
-            const letter = (match[1] || match[2]).toUpperCase();
+            const letter = (
+                match[1] || match[2]
+            ).toUpperCase();
 
             const contentStart =
                 match.index + match[0].length;
@@ -118,18 +107,31 @@ function parseMcqText(rawText) {
         });
     }
 
-    // 8. Find question starting lines
-    const questionStarts = [];
+    // 8. Find all possible numbered question lines
+    const candidates = [];
 
     questionLines.forEach((line, index) => {
 
-        if (questionStartRegex.test(line)) {
-            questionStarts.push(index);
+        const match = line.match(questionStartRegex);
+
+        if (!match) {
+            return;
         }
 
+        const number = Number(match[1]);
+
+        if (!Number.isInteger(number) || number < 1) {
+            return;
+        }
+
+        candidates.push({
+            index,
+            number,
+            text: match[2].trim()
+        });
     });
 
-    if (questionStarts.length === 0) {
+    if (!candidates.length) {
 
         return {
             questions: [],
@@ -141,23 +143,90 @@ function parseMcqText(rawText) {
         };
     }
 
+    // 9. Select the strongest consecutive numbering sequence.
+    // Example:
+    // 1, 2, 3, 4, 1, 2, 3
+    // Select 1, 2, 3, 4 rather than treating all lines as questions.
+
+    const sequences = [];
+
+    let currentSequence = [];
+
+    for (const candidate of candidates) {
+
+        if (
+            currentSequence.length === 0 ||
+            candidate.number ===
+                currentSequence[currentSequence.length - 1].number + 1
+        ) {
+
+            currentSequence.push(candidate);
+
+        } else {
+
+            sequences.push(currentSequence);
+
+            currentSequence = [candidate];
+
+        }
+    }
+
+    if (currentSequence.length) {
+        sequences.push(currentSequence);
+    }
+
+    // Prefer the longest sequence.
+    // If tied, prefer the sequence beginning at question 1.
+    sequences.sort((a, b) => {
+
+        if (b.length !== a.length) {
+            return b.length - a.length;
+        }
+
+        if (a[0].number === 1 && b[0].number !== 1) {
+            return -1;
+        }
+
+        if (b[0].number === 1 && a[0].number !== 1) {
+            return 1;
+        }
+
+        return a[0].index - b[0].index;
+    });
+
+    const questionStarts = sequences[0];
+
+    // Reject isolated or unreliable numbering.
+    if (questionStarts.length < 2) {
+
+        return {
+            questions: [],
+            totalQuestions: 0,
+            validQuestions: 0,
+            needsReview: 0,
+            answerKeyDetected,
+            message: "Could not identify a reliable consecutive question sequence."
+        };
+    }
+
+    // 10. Parse individual question blocks
     const questions = [];
 
-    // 9. Process individual question blocks
     for (let i = 0; i < questionStarts.length; i++) {
 
-        const start = questionStarts[i];
+        const start = questionStarts[i].index;
 
-        const end = questionStarts[i + 1] ?? questionLines.length;
+        const end = questionStarts[i + 1]?.index
+            ?? questionLines.length;
 
         const block = questionLines.slice(start, end);
 
-        const match = block[0].match(questionStartRegex);
+        const questionNumber = questionStarts[i].number;
 
-        const questionNumber = Number(match[1]);
+        const firstLineMatch = block[0].match(questionStartRegex);
 
-        const questionTextLines = match[2].trim()
-            ? [match[2].trim()]
+        const questionTextLines = firstLineMatch[2].trim()
+            ? [firstLineMatch[2].trim()]
             : [];
 
         const optionMap = new Map();
@@ -166,12 +235,11 @@ function parseMcqText(rawText) {
 
         let inlineCorrectLetter = null;
 
-        // Process remaining lines
         for (const originalLine of block.slice(1)) {
 
             let line = originalLine;
 
-            // Check inline answer
+            // Inline answer
             const answerMatch = line.match(answerRegex);
 
             if (answerMatch) {
@@ -186,9 +254,8 @@ function parseMcqText(rawText) {
                 continue;
             }
 
-            // Check options
-            const optionSegments =
-                extractOptionSegments(line);
+            // Options
+            const optionSegments = extractOptionSegments(line);
 
             if (optionSegments) {
 
@@ -200,11 +267,9 @@ function parseMcqText(rawText) {
 
                     if (optionMap.has(letter)) {
 
-                        const existing = optionMap.get(letter);
-
                         optionMap.set(
                             letter,
-                            `${existing} ${text}`.trim()
+                            `${optionMap.get(letter)} ${text}`.trim()
                         );
 
                     } else {
@@ -219,10 +284,10 @@ function parseMcqText(rawText) {
                 continue;
             }
 
-            // Continuation of an option or question
+            // Continuation
             if (currentOption) {
 
-                const existing = optionMap.get(currentOption);
+                const existing = optionMap.get(currentOption) || "";
 
                 optionMap.set(
                     currentOption,
@@ -236,7 +301,7 @@ function parseMcqText(rawText) {
             }
         }
 
-        // 10. Match separate answer key
+        // 11. Match answer key
         const separateAnswer =
             answerKeyMap.get(questionNumber) || null;
 
@@ -253,10 +318,8 @@ function parseMcqText(rawText) {
             issues.push(
                 "Inline answer conflicts with the separate answer key."
             );
-
         }
 
-        // Separate answer key takes precedence
         if (separateAnswer) {
             correctLetter = separateAnswer;
         }
@@ -268,7 +331,7 @@ function parseMcqText(rawText) {
             letter => optionMap.get(letter) || ""
         );
 
-        // 11. Validate question
+        // 12. Validate
         if (!questionText) {
             issues.push("Question text is missing.");
         }
@@ -288,7 +351,6 @@ function parseMcqText(rawText) {
                     ? "Correct answer not found in the question or answer key."
                     : "Correct answer is missing."
             );
-
         }
 
         questions.push({
@@ -312,10 +374,9 @@ function parseMcqText(rawText) {
             isValid: issues.length === 0
 
         });
-
     }
 
-    // 12. Calculate summary
+    // 13. Summary
     const validQuestions =
         questions.filter(question => question.isValid).length;
 
@@ -336,7 +397,6 @@ function parseMcqText(rawText) {
         message: "Question parsing completed."
 
     };
-
 }
 
 module.exports = { parseMcqText };

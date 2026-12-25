@@ -2299,3 +2299,250 @@ body {
         text-align: right;
     }
 }
+
+
+
+/* ==========================================
+   STUDENT EXAM: QUESTION NAVIGATION
+========================================== */
+
+.exam-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 260px;
+    gap: 22px;
+    align-items: start;
+}
+
+.exam-question-area {
+    min-width: 0;
+}
+
+.exam-progress {
+    margin-bottom: 12px;
+    color: #666;
+    font-weight: 600;
+}
+
+.question-card {
+    min-height: 280px;
+}
+
+.question-navigation {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.question-navigation button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+
+/* ==========================================
+   QUESTION PALETTE
+========================================== */
+
+.question-palette {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 18px;
+    position: sticky;
+    top: 20px;
+}
+
+.question-palette h3 {
+    margin: 0 0 6px;
+    color: #222;
+}
+
+.palette-description {
+    color: #777;
+    font-size: 13px;
+    margin-bottom: 16px;
+}
+
+.question-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 9px;
+}
+
+.question-number {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    border: 1px solid #d1d5db;
+    border-radius: 7px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+/* Not visited */
+.question-number.not-visited {
+    background: #e5e7eb;
+    color: #444;
+    border-color: #d1d5db;
+}
+
+/* Visited but unanswered */
+.question-number.visited {
+    background: #f59e0b;
+    color: #fff;
+    border-color: #d97706;
+}
+
+/* Answered */
+.question-number.answered {
+    background: #16a34a;
+    color: #fff;
+    border-color: #15803d;
+}
+
+/* Current question */
+.question-number.current {
+    background: #800020;
+    color: #fff;
+    border: 2px solid #600018;
+    box-shadow: 0 0 0 2px rgba(128, 0, 32, 0.15);
+}
+
+.question-number:disabled {
+    cursor: not-allowed;
+    opacity: 0.7;
+}
+
+.question-number:not(:disabled):hover {
+    transform: translateY(-2px);
+}
+
+
+/* ==========================================
+   PALETTE LEGEND
+========================================== */
+
+.palette-legend {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 20px;
+    font-size: 12px;
+    color: #555;
+}
+
+.palette-legend > div {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.legend-dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 3px;
+    display: inline-block;
+    flex-shrink: 0;
+}
+
+.legend-dot.answered {
+    background: #16a34a;
+}
+
+.legend-dot.visited {
+    background: #f59e0b;
+}
+
+.legend-dot.not-visited {
+    background: #e5e7eb;
+    border: 1px solid #d1d5db;
+}
+
+.legend-dot.current {
+    background: #800020;
+}
+
+.palette-summary {
+    border-top: 1px solid #e5e7eb;
+    margin-top: 18px;
+    padding-top: 12px;
+    font-size: 13px;
+    color: #555;
+}
+
+.palette-summary p {
+    display: flex;
+    justify-content: space-between;
+    margin: 7px 0;
+}
+
+.palette-summary strong {
+    color: #222;
+}
+
+.exam-submit-area {
+    margin-top: 24px;
+    display: flex;
+    justify-content: flex-end;
+}
+
+
+/* ==========================================
+   RESPONSIVE
+========================================== */
+
+@media (max-width: 768px) {
+    .exam-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .question-palette {
+        position: static;
+        grid-row: 1;
+    }
+
+    .question-grid {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+
+    .question-navigation button {
+        flex: 1;
+    }
+}
+
+@media (max-width: 420px) {
+    .question-grid {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+
+    .question-palette {
+        padding: 14px;
+    }
+}
+
+
+.exam-option {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 13px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.exam-option.selected {
+    background: #f0fdf4;
+    border: 2px solid #16a34a;
+    color: #166534;
+    font-weight: 600;
+}
+
+.exam-option input {
+    width: 17px;
+    height: 17px;
+    cursor: pointer;
+}

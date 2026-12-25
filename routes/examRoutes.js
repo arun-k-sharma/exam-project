@@ -13,10 +13,43 @@ const {
     publishExam,
     unpublishExam,
     getAdminResults,
-    getAdminAttemptReview
+    getAdminAttemptReview,
+    releaseExamResults,
+    hideExamResults
 } = require("../controllers/examController");
 
 const uploadQuestionPaper = require("../middleware/pdfUpload");
+
+
+// Release results
+router.post(
+    "/:id/release-results",
+    isAuthenticated,
+    isAdmin,
+    releaseExamResults
+);
+
+// Hide released results
+router.post(
+    "/:id/hide-results",
+    isAuthenticated,
+    isAdmin,
+    hideExamResults
+);
+
+// Import the exportExamResults function from the excelExportController
+const {
+    exportExamResults
+} = require("../controllers/excelExportController");
+
+
+// Export detailed exam results to Excel
+router.get(
+    "/results/export/:examId",
+    isAuthenticated,
+    isAdmin,
+    exportExamResults
+);
 
 
 // Route to preview PDF text before saving the exam

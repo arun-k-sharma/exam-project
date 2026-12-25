@@ -43,20 +43,207 @@
             <li>Submit your answers before the timer expires.</li>
         </ul>
 
-        <form action="/student/exams/<%= exam._id %>/start" method="POST">
+        <form
+            id="startExamForm"
+            action="/student/exams/<%= exam._id %>/start"
+            method="POST"
+        >
 
-            <!-- CSRF Protection -->
             <input
                 type="hidden"
                 name="_csrf"
                 value="<%= csrfToken %>"
             >
 
-            <button type="submit" class="publish-btn">
+            <button
+                type="submit"
+                id="startExamBtn"
+                class="publish-btn"
+            >
                 Start Examination
             </button>
+
         </form>
+
+        <p id="fullscreenStatus"></p>
 
     </div>
 
 </div>
+
+
+<script>
+    const startExamForm = document.getElementById("startExamForm");
+    const startExamBtn = document.getElementById("startExamBtn");
+    const fullscreenStatus = document.getElementById("fullscreenStatus");
+
+    let examStarting = false;
+
+    startExamForm.addEventListener("submit", async function(event) {
+
+        event.preventDefault();
+
+        if (examStarting) {
+            return;
+        }
+
+        examStarting = true;
+
+        startExamBtn.disabled = true;
+        startExamBtn.textContent = "Preparing Examination...";
+
+        try {
+
+            // STEP 1: Request fullscreen directly from the click.
+            // Keep document.documentElement as the fullscreen element.
+            if (!document.fullscreenElement) {
+
+                try {
+                    await document.documentElement.requestFullscreen({
+                        navigationUI: "hide"
+                    });
+                } catch (fullscreenError) {
+                    console.warn("Fullscreen unavailable:", fullscreenError);
+                }
+
+            }
+
+            // STEP 2: Start or resume the attempt using AJAX.
+            const formData = new URLSearchParams(
+                new FormData(startExamForm)
+            );
+
+            const startResponse = await fetch(
+                startExamForm.action,
+                {
+                    method: "POST",
+                    credentials: "same-origin",
+                    headers: {
+                        "Content-Type": "application/x-www-form-urlencoded",
+                        "X-Requested-With": "XMLHttpRequest",
+                        "Accept": "application/json"
+                    },
+                    body: formData
+                }
+            );
+
+            const startResult = await startResponse.json();
+
+            if (!startResponse.ok || !startResult.success) {
+                throw new Error(
+                    startResult.message || "Unable to start examination."
+                );
+            }
+
+            // STEP 3: Fetch the actual attempt page.
+            const examResponse = await fetch(
+                startResult.redirectUrl,
+                {
+                    method: "GET",
+                    credentials: "same-origin"
+                }
+            );
+
+            if (!examResponse.ok) {
+                throw new Error("Unable to load examination page.");
+            }
+
+            const examHTML = await examResponse.text();
+
+            // STEP 4: Parse the new page.
+            const parser = new DOMParser();
+            const newDocument = parser.parseFromString(
+                examHTML,
+                "text/html"
+            );
+
+            if (!newDocument.querySelector("#attemptForm")) {
+                throw new Error("Examination page could not be loaded.");
+            }
+
+            // STEP 5: Update the current document WITHOUT
+            // replacing document.documentElement.
+            // This helps preserve browser fullscreen.
+            document.title = newDocument.title;
+
+            document.body.innerHTML = newDocument.body.innerHTML;
+
+            // Copy body attributes without replacing the body element.
+            Array.from(document.body.attributes).forEach(attribute => {
+                document.body.removeAttribute(attribute.name);
+            });
+
+            Array.from(newDocument.body.attributes).forEach(attribute => {
+                document.body.setAttribute(
+                    attribute.name,
+                    attribute.value
+                );
+            });
+
+            // STEP 6: Re-execute scripts from the attempt page.
+            const scripts = Array.from(
+                document.body.querySelectorAll("script")
+            );
+
+            for (const oldScript of scripts) {
+
+                const newScript = document.createElement("script");
+
+                Array.from(oldScript.attributes).forEach(attribute => {
+                    newScript.setAttribute(
+                        attribute.name,
+                        attribute.value
+                    );
+                });
+
+                if (oldScript.src) {
+
+                    newScript.async = false;
+
+                    await new Promise((resolve, reject) => {
+
+                        newScript.onload = resolve;
+
+                        newScript.onerror = () => reject(
+                            new Error("Unable to load exam JavaScript.")
+                        );
+
+                        oldScript.replaceWith(newScript);
+
+                    });
+
+                } else {
+
+                    newScript.textContent = oldScript.textContent;
+
+                    oldScript.replaceWith(newScript);
+
+                }
+
+            }
+
+            // Update browser URL without a full-page navigation.
+            history.pushState(
+                {},
+                "",
+                startResult.redirectUrl
+            );
+
+        } catch (error) {
+
+            console.error("Exam Start Error:", error);
+
+            if (fullscreenStatus) {
+                fullscreenStatus.textContent = error.message;
+            }
+
+            startExamBtn.disabled = false;
+            startExamBtn.textContent = "Try Again";
+
+            examStarting = false;
+
+        }
+
+    });
+</script>
+

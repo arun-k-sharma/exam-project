@@ -62,6 +62,7 @@ const getExamInstructions = async (req, res) => {
 // ==========================================
 
 
+
 const startExam = async (req, res) => {
     try {
         const examId = req.params.id;
@@ -85,6 +86,24 @@ const startExam = async (req, res) => {
 
         const studentId = req.session.user.id;
 
+        // Respond differently for AJAX and normal requests
+        const continueToAttempt = (attempt) => {
+
+            const redirectUrl =
+                `/student/attempts/${attempt._id}`;
+
+            if (
+                req.get("X-Requested-With") === "XMLHttpRequest"
+            ) {
+                return res.json({
+                    success: true,
+                    redirectUrl
+                });
+            }
+
+            return res.redirect(redirectUrl);
+        };
+
         // Check for an existing unfinished attempt
         let attempt = await Attempt.findOne({
             student: studentId,
@@ -94,9 +113,7 @@ const startExam = async (req, res) => {
 
         // Resume existing attempt
         if (attempt) {
-            return res.redirect(
-                `/student/attempts/${attempt._id}`
-            );
+            return continueToAttempt(attempt);
         }
 
         // Create a new attempt
@@ -107,6 +124,7 @@ const startExam = async (req, res) => {
         );
 
         try {
+
             attempt = await Attempt.create({
                 student: studentId,
                 exam: exam._id,
@@ -121,8 +139,7 @@ const startExam = async (req, res) => {
 
         } catch (error) {
 
-            // Another simultaneous request may have created
-            // the attempt first. Retrieve that attempt.
+            // Handle simultaneous attempt creation
             if (error.code === 11000) {
 
                 attempt = await Attempt.findOne({
@@ -140,11 +157,10 @@ const startExam = async (req, res) => {
             }
         }
 
-        return res.redirect(
-            `/student/attempts/${attempt._id}`
-        );
+        return continueToAttempt(attempt);
 
     } catch (error) {
+
         console.error("Start Exam Error:", error);
 
         return res.status(500).send(
@@ -152,6 +168,7 @@ const startExam = async (req, res) => {
         );
     }
 };
+
 
 // ==========================================
 // 4. GET EXAM ATTEMPT SCREEN
@@ -365,7 +382,7 @@ const saveAnswer = async (req, res) => {
                 }
             },
             {
-                new: true,
+                returnDocument: "after",
                 runValidators: true
             }
         );
@@ -430,7 +447,7 @@ const submitExam = async (req, res) => {
                 }
             },
             {
-                new: true
+                returnDocument: "after"
             }
         );
 
@@ -488,7 +505,7 @@ const submitExam = async (req, res) => {
                 }
             },
             {
-                new: true,
+                returnDocument: "after",
                 runValidators: true
             }
         );
@@ -500,11 +517,15 @@ const submitExam = async (req, res) => {
             });
         }
 
+        // return res.json({
+        //     success: true,
+        //     message: "Examination submitted successfully.",
+        //     score: submittedAttempt.score,
+        //     totalMarks: submittedAttempt.totalMarks
+        // });
         return res.json({
             success: true,
-            message: "Examination submitted successfully.",
-            score: submittedAttempt.score,
-            totalMarks: submittedAttempt.totalMarks
+            message: "Examination submitted successfully. Your responses have been recorded."
         });
 
     } catch (error) {
@@ -520,87 +541,112 @@ const submitExam = async (req, res) => {
 
 
 const getExamHistory = async (req, res) => {
-  try {
-    const attempts = await Attempt.find({
-      student: req.session.user.id,
-      status: "submitted",
-    })
-      .populate("exam", "title subject totalMarks duration")
-      .sort({ submittedAt: -1 });
+    try {
+        const attempts = await Attempt.find({
+            student: req.session.user.id,
+            status: "submitted"
+        })
+        .populate("exam", "title subject totalMarks duration resultsReleased")
+        .sort({ submittedAt: -1 });
 
-    res.render("student/examHistory", {
-      title: "My Exam History",
-      attempts,
-      user: req.session.user,
-    });
-  } catch (error) {
-    console.error("Exam history error:", error);
-    res.status(500).send("Unable to load exam history.");
-  }
+        return res.render("student/examHistory", {
+            title: "My Exam History",
+            attempts,
+            user: req.session.user
+        });
+
+    } catch (error) {
+        console.error("Exam history error:", error);
+        return res.status(500).send(
+            "Unable to load exam history."
+        );
+    }
 };
 
 
 const getExamResult = async (req, res) => {
-  try {
-    if (!mongoose.isValidObjectId(req.params.attemptId)) {
-        return res.status(400).send("Invalid attempt ID.");
+    try {
+        if (!mongoose.isValidObjectId(req.params.attemptId)) {
+            return res.status(400).send("Invalid attempt ID.");
+        }
+
+        const attempt = await Attempt.findOne({
+            _id: req.params.attemptId,
+            student: req.session.user.id,
+            status: "submitted"
+        }).populate("exam");
+
+        if (!attempt) {
+            return res.status(404).send("Result not found.");
+        }
+
+        if (!attempt.exam) {
+            return res.status(404).send(
+                "Original examination not found."
+            );
+        }
+
+        const exam = attempt.exam;
+        if (exam.resultsReleased !== true) {
+            return res.status(403).send(
+                "Your examination result has not been released yet."
+            );
+        }
+
+        // Prevent students from viewing unreleased results.
+        if (exam.resultsReleased !== true) {
+            return res.status(403).send(
+                "Your examination result has not been released yet."
+            );
+        }
+
+        let correctAnswers = 0;
+        let incorrectAnswers = 0;
+        let unanswered = 0;
+
+        for (const question of exam.questions) {
+            const answer = attempt.answers.find(
+                item =>
+                    item.questionId &&
+                    item.questionId.toString() ===
+                    question._id.toString()
+            );
+
+            if (!answer || answer.selectedAnswer === null) {
+                unanswered++;
+            } else if (
+                answer.selectedAnswer === question.correctAnswer
+            ) {
+                correctAnswers++;
+            } else {
+                incorrectAnswers++;
+            }
+        }
+
+        const percentage = attempt.totalMarks > 0
+            ? (
+                (attempt.score / attempt.totalMarks) * 100
+            ).toFixed(2)
+            : "0.00";
+
+        return res.render("student/examResult", {
+            title: "Examination Result",
+            user: req.session.user,
+            attempt,
+            exam,
+            correctAnswers,
+            incorrectAnswers,
+            unanswered,
+            percentage
+        });
+
+    } catch (error) {
+        console.error("Get Exam Result Error:", error);
+
+        return res.status(500).send(
+            "Unable to load examination result."
+        );
     }
-
-    const attempt = await Attempt.findOne({
-      _id: req.params.attemptId,
-      student: req.session.user.id,
-      status: "submitted"
-    }).populate("exam");
-
-    if (!attempt) {
-      return res.status(404).send("Result not found.");
-    }
-
-    if (!attempt.exam) {
-      return res.status(404).send("Original examination not found.");
-    }
-
-    const exam = attempt.exam;
-
-    let correctAnswers = 0;
-    let incorrectAnswers = 0;
-    let unanswered = 0;
-
-    for (const question of exam.questions) {
-      const answer = attempt.answers.find(
-        item =>
-          item.questionId &&
-          item.questionId.toString() === question._id.toString()
-      );
-
-      if (!answer || answer.selectedAnswer === null) {
-        unanswered++;
-      } else if (answer.selectedAnswer === question.correctAnswer) {
-        correctAnswers++;
-      } else {
-        incorrectAnswers++;
-      }
-    }
-
-    const percentage = attempt.totalMarks > 0
-      ? ((attempt.score / attempt.totalMarks) * 100).toFixed(2)
-      : "0.00";
-
-    res.render("student/examResult", {
-      title: "Examination Result",
-      user: req.session.user,
-      attempt,
-      exam,
-      correctAnswers,
-      incorrectAnswers,
-      unanswered,
-      percentage
-    });
-
-  } catch (error) {
-    console.error("Get Exam Result Error:", error);
-    res.status(500).send("Unable to load examination result.");
-  }
 };
 
 
@@ -681,7 +727,7 @@ const finalizeExpiredAttempts = async () => {
                     }
                 },
                 {
-                    new: true,
+                    returnDocument: "after",
                     runValidators: true
                 }
             );
@@ -692,9 +738,9 @@ const finalizeExpiredAttempts = async () => {
         }
 
         if (finalizedCount > 0) {
-            console.log(
-                `${finalizedCount} expired examination(s) finalized.`
-            );
+            // console.log(
+            //     `${finalizedCount} expired examination(s) finalized.`
+            // );
         }
 
         return finalizedCount;

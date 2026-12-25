@@ -132,6 +132,15 @@ const examSchema = new mongoose.Schema(
             default: "draft"
         },
 
+        // ==========================================
+        // RESULT VISIBILITY CONTROL
+        // ==========================================
+
+        resultsReleased: {
+            type: Boolean,
+            default: false
+        },
+
         createdBy: {
             type: mongoose.Schema.Types.ObjectId,
             ref: "User",

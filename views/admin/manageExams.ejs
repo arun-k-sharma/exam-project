@@ -73,6 +73,63 @@
 
                     <% } %>
 
+
+                    <div class="result-release-section">
+
+                        <% if (exam.resultsReleased === true) { %>
+
+                            <p>
+                                <strong style="color: green;">
+                                    Results Released
+                                </strong>
+                            </p>
+
+                            <form
+                                action="/admin/exams/<%= exam._id %>/hide-results"
+                                method="POST"
+                                onsubmit="return confirm('Are you sure you want to hide these results from students?');"
+                            >
+
+                                <input
+                                    type="hidden"
+                                    name="_csrf"
+                                    value="<%= csrfToken %>"
+                                >
+
+                                <button type="submit" class="unpublish-btn">
+                                    Hide Results
+                                </button>
+
+                            </form>
+
+                        <% } else { %>
+
+                            <p>
+                                <strong>Results Not Released</strong>
+                            </p>
+
+                            <form
+                                action="/admin/exams/<%= exam._id %>/release-results"
+                                method="POST"
+                                onsubmit="return confirm('Are you sure you want to release results to students?');"
+                            >
+
+                                <input
+                                    type="hidden"
+                                    name="_csrf"
+                                    value="<%= csrfToken %>"
+                                >
+
+                                <button type="submit" class="publish-btn">
+                                    Release Results
+                                </button>
+
+                            </form>
+
+                        <% } %>
+
+                    </div>
+
                 </div>
 
             </div>

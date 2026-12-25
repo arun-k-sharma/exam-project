@@ -234,6 +234,61 @@ const unpublishExam = async (req, res) => {
     }
 };
 
+// RELEASE RESULTS TO STUDENTS
+const releaseExamResults = async (req, res) => {
+    try {
+        if (!isValidId(req.params.id)) {
+            return res.status(400).send("Invalid exam ID.");
+        }
+
+        const exam = await Exam.findOne({
+            _id: req.params.id,
+            createdBy: req.session.user.id
+        });
+
+        if (!exam) {
+            return res.status(404).send("Exam not found.");
+        }
+
+        exam.resultsReleased = true;
+        await exam.save();
+
+        return res.redirect("/admin/exams");
+
+    } catch (error) {
+        console.error("Release Results Error:", error);
+        return res.status(500).send("Unable to release results.");
+    }
+};
+
+
+// HIDE RELEASED RESULTS FROM STUDENTS
+const hideExamResults = async (req, res) => {
+    try {
+        if (!isValidId(req.params.id)) {
+            return res.status(400).send("Invalid exam ID.");
+        }
+
+        const exam = await Exam.findOne({
+            _id: req.params.id,
+            createdBy: req.session.user.id
+        });
+
+        if (!exam) {
+            return res.status(404).send("Exam not found.");
+        }
+
+        exam.resultsReleased = false;
+        await exam.save();
+
+        return res.redirect("/admin/exams");
+
+    } catch (error) {
+        console.error("Hide Results Error:", error);
+        return res.status(500).send("Unable to hide results.");
+    }
+};
+
 
 // GET RESULTS FOR THIS ADMIN'S EXAMS
 const getAdminResults = async (req, res) => {
@@ -349,5 +404,7 @@ module.exports = {
     publishExam,
     unpublishExam,
     getAdminResults,
-    getAdminAttemptReview
+    getAdminAttemptReview,
+    releaseExamResults,
+    hideExamResults
 };

@@ -47,22 +47,38 @@
             </p>
           </div>
 
-          <div class="history-score">
-            <span>Score</span>
-            <strong>
-              <%= attempt.score %> / <%= attempt.totalMarks %>
-            </strong>
-          </div>
+          <% if (attempt.exam && attempt.exam.resultsReleased === true) { %>
 
-          <div class="history-status">
-            <span>Completed</span>
-          </div>
+            <div class="history-score">
+              <span>Score</span>
+              <strong>
+                <%= attempt.score %> / <%= attempt.totalMarks %>
+              </strong>
+            </div>
 
-          <div class="history-action">
-            <a href="/student/results/<%= attempt._id %>">
-              View Result →
-            </a>
-          </div>
+            <div class="history-status">
+              <span>Completed</span>
+            </div>
+
+            <div class="history-action">
+              <a href="/student/results/<%= attempt._id %>">
+                View Result →
+              </a>
+            </div>
+
+          <% } else { %>
+
+            <div class="history-status">
+              <span>Completed</span>
+            </div>
+
+            <div class="history-action">
+              <span class="result-pending">
+                Result Awaited
+              </span>
+            </div>
+
+          <% } %>
 
         </div>
 
