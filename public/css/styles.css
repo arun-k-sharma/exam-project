@@ -2323,7 +2323,8 @@ body {
     font-weight: 600;
 }
 
-.question-card {
+/* Student Exam Question Card Only */
+.exam-layout .question-card {
     min-height: 280px;
 }
 
@@ -2545,4 +2546,31 @@ body {
     width: 17px;
     height: 17px;
     cursor: pointer;
+}
+
+/* Admin Create Exam - Question Text */
+#questionsContainer .question-card textarea.question-text {
+    display: block;
+    width: 100%;
+    height: 100px;
+    min-height: 100px;
+    max-height: 220px;
+    padding: 12px;
+    resize: vertical;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+/* Admin Add Questions Heading Fix */
+#questionsContainer .question-card .question-heading h3.question-number {
+    width: auto;
+    min-height: 0;
+    aspect-ratio: auto;
+    font-size: 18px;
+    line-height: 1.4;
+    margin: 0;
+    padding: 0;
+    display: block;
 }

@@ -1,121 +1,133 @@
 
-<div class="review-page">
+<div class="admin-layout">
 
-  <div class="review-header">
-    <div>
-      <h1>Student Answer Review</h1>
-      <p>Detailed examination performance.</p>
-    </div>
+    <!-- SHARED ADMIN SIDEBAR -->
+    <%- include('partials/sidebar') %>
 
-    <a href="/admin/exams/results" class="review-back-btn">
-      Back to Results
-    </a>
-  </div>
+    <!-- MAIN CONTENT -->
+    <main class="admin-content">
 
-  <div class="review-student-card">
+        <div class="review-page">
 
-    <div>
-      <span>Student Name</span>
-      <h3><%= attempt.student ? attempt.student.name : "Deleted Student" %></h3>
-    </div>
+            <div class="review-header">
+                <div>
+                    <h1>Student Answer Review</h1>
+                    <p>Detailed examination performance.</p>
+                </div>
 
-    <div>
-      <span>Email</span>
-      <h3><%= attempt.student ? attempt.student.email : "N/A" %></h3>
-    </div>
+                <a href="/admin/exams/results" class="review-back-btn">
+                    Back to Results
+                </a>
+            </div>
 
-    <div>
-      <span>Roll Number</span>
-      <h3>
-        <%= attempt.student && attempt.student.rollNumber
-          ? attempt.student.rollNumber
-          : "N/A" %>
-      </h3>
-    </div>
+            <div class="review-student-card">
 
-  </div>
+                <div>
+                    <span>Student Name</span>
+                    <h3><%= attempt.student ? attempt.student.name : "Deleted Student" %></h3>
+                </div>
 
-  <div class="review-exam-summary">
+                <div>
+                    <span>Email</span>
+                    <h3><%= attempt.student ? attempt.student.email : "N/A" %></h3>
+                </div>
 
-    <div>
-      <span>Examination</span>
-      <h3><%= exam.title %></h3>
-    </div>
+                <div>
+                    <span>Roll Number</span>
+                    <h3>
+                        <%= attempt.student && attempt.student.rollNumber
+                            ? attempt.student.rollNumber
+                            : "N/A" %>
+                    </h3>
+                </div>
 
-    <div>
-      <span>Score</span>
-      <h3><%= attempt.score %> / <%= attempt.totalMarks %></h3>
-    </div>
+            </div>
 
-    <div>
-      <span>Submitted On</span>
-      <h3>
-        <%= attempt.submittedAt
-          ? new Date(attempt.submittedAt).toLocaleString("en-IN")
-          : "N/A" %>
-      </h3>
-    </div>
+            <div class="review-exam-summary">
 
-  </div>
+                <div>
+                    <span>Examination</span>
+                    <h3><%= exam.title %></h3>
+                </div>
 
-  <h2 class="review-section-title">Question-wise Analysis</h2>
+                <div>
+                    <span>Score</span>
+                    <h3><%= attempt.score %> / <%= attempt.totalMarks %></h3>
+                </div>
 
-  <% questions.forEach((question) => { %>
+                <div>
+                    <span>Submitted On</span>
+                    <h3>
+                        <%= attempt.submittedAt
+                            ? new Date(attempt.submittedAt).toLocaleString("en-IN")
+                            : "N/A" %>
+                    </h3>
+                </div>
 
-    <div class="review-question-card">
+            </div>
 
-      <div class="review-question-header">
-        <h3>Question <%= question.number %></h3>
+            <h2 class="review-section-title">Question-wise Analysis</h2>
 
-        <span class="review-badge <%= question.status %>">
-          <%= question.status.toUpperCase() %>
-        </span>
-      </div>
+            <% questions.forEach((question) => { %>
 
-      <p class="review-question-text">
-        <%= question.questionText %>
-      </p>
+                <div class="review-question-card">
 
-      <div class="review-options">
+                    <div class="review-question-header">
+                        <h3>Question <%= question.number %></h3>
 
-        <% question.options.forEach((option, index) => { %>
+                        <span class="review-badge <%= question.status %>">
+                            <%= question.status.toUpperCase() %>
+                        </span>
+                    </div>
 
-          <div class="review-option
-            <%= index === question.correctAnswer ? "correct-option" : "" %>
-            <%= index === question.selectedAnswer && question.status !== "correct" ? "wrong-option" : "" %>">
+                    <p class="review-question-text">
+                        <%= question.questionText %>
+                    </p>
 
-            <span>
-              <%= String.fromCharCode(65 + index) %>.
-              <%= option %>
-            </span>
+                    <div class="review-options">
 
-            <span class="review-option-label">
+                        <% question.options.forEach((option, index) => { %>
 
-              <% if (index === question.correctAnswer) { %>
-                Correct Answer
-              <% } %>
+                            <div class="review-option
+                                <%= index === question.correctAnswer ? "correct-option" : "" %>
+                                <%= index === question.selectedAnswer && question.status !== "correct" ? "wrong-option" : "" %>">
 
-              <% if (index === question.selectedAnswer) { %>
-                Your Answer
-              <% } %>
+                                <span>
+                                    <%= String.fromCharCode(65 + index) %>.
+                                    <%= option %>
+                                </span>
 
-            </span>
+                                <span class="review-option-label">
 
-          </div>
+                                    <% if (index === question.correctAnswer) { %>
+                                        Correct Answer
+                                    <% } %>
 
-        <% }) %>
+                                    <% if (index === question.selectedAnswer) { %>
+                                        Your Answer
+                                    <% } %>
 
-      </div>
+                                </span>
 
-      <div class="review-marks">
-        Marks awarded:
-        <strong>
-          <%= question.awardedMarks %> / <%= question.marks %>
-        </strong>
-      </div>
+                            </div>
 
-    </div>
+                        <% }) %>
 
-  <% }) %>
+                    </div>
+
+                    <div class="review-marks">
+                        Marks awarded:
+                        <strong>
+                            <%= question.awardedMarks %> / <%= question.marks %>
+                        </strong>
+                    </div>
+
+                </div>
+
+            <% }) %>
+
+        </div>
+
+    </main>
 
 </div>

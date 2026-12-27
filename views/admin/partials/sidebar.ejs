@@ -1,0 +1,46 @@
+
+<aside class="admin-sidebar">
+
+    <h2>ExamPortal</h2>
+
+    <nav>
+        <a href="/admin/dashboard"
+           class="<%= currentPath === '/admin/dashboard' ? 'active' : '' %>">
+            Dashboard
+        </a>
+
+        <a href="/admin/exams"
+           class="<%= currentPath === '/admin/exams' ? 'active' : '' %>">
+            Manage Exams
+        </a>
+
+        <a href="/admin/exams/create"
+           class="<%= currentPath === '/admin/exams/create' ? 'active' : '' %>">
+            Create New Exam
+        </a>
+
+        <a href="/admin/exams/import"
+           class="<%= currentPath === '/admin/exams/import' ? 'active' : '' %>">
+            Import Questions from PDF
+        </a>
+
+        <a href="/admin/exams/results"
+           class="<%= currentPath === '/admin/exams/results' ? 'active' : '' %>">
+            Examination Results
+        </a>
+
+        <a href="/admin/students"
+           class="<%= currentPath === '/admin/students' ? 'active' : '' %>">
+            Students
+        </a>
+    </nav>
+
+    <form action="/logout" method="POST">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+        <button type="submit" class="logout-btn">
+            Logout
+        </button>
+    </form>
+
+</aside>

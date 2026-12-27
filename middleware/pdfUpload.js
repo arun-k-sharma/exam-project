@@ -1,16 +1,23 @@
+
 const multer = require("multer");
 const path = require("path");
 
 const upload = multer({
+
     storage: multer.memoryStorage(),
 
     limits: {
-        fileSize: 10 * 1024 * 1024, // 10 MB
-        files: 1
+        fileSize: 10 * 1024 * 1024,
+        files: 1,
+        fields: 3,
+        fieldSize: 5 * 1024 * 1024
     },
 
     fileFilter: (req, file, cb) => {
-        const extension = path.extname(file.originalname).toLowerCase();
+
+        const extension = path
+            .extname(file.originalname)
+            .toLowerCase();
 
         if (
             file.mimetype !== "application/pdf" &&
@@ -21,6 +28,7 @@ const upload = multer({
 
         cb(null, true);
     }
+
 });
 
 const uploadQuestionPaper = (req, res, next) => {
@@ -34,22 +42,35 @@ const uploadQuestionPaper = (req, res, next) => {
         if (error instanceof multer.MulterError) {
 
             const status =
-                error.code === "LIMIT_FILE_SIZE" ? 413 : 400;
+                error.code === "LIMIT_FILE_SIZE" ||
+                error.code === "LIMIT_FIELD_VALUE"
+                    ? 413
+                    : 400;
 
             return res.status(status).json({
+
                 success: false,
+
                 message:
                     error.code === "LIMIT_FILE_SIZE"
                         ? "PDF size must not exceed 10 MB."
-                        : "Unable to upload PDF."
+                        : error.code === "LIMIT_FIELD_VALUE"
+                            ? "Extracted text is too large."
+                            : "Unable to upload PDF."
+
             });
         }
 
         return res.status(400).json({
+
             success: false,
+
             message: error.message || "Invalid PDF upload."
+
         });
+
     });
+
 };
 
 module.exports = uploadQuestionPaper;

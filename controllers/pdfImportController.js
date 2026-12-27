@@ -1,69 +1,153 @@
 
-const { PDFParse } = require("pdf-parse");
+const fs = require("fs/promises");
+const os = require("os");
+const path = require("path");
+const { execFile } = require("child_process");
+const { promisify } = require("util");
+
+const execFileAsync = promisify(execFile);
+
 const { parseMcqText } = require("../utils/questionParser");
 const Exam = require("../models/Exam");
 
+const MAX_EXTRACTED_TEXT_LENGTH = 5 * 1024 * 1024;
+const MAX_PDF_SIZE = 10 * 1024 * 1024;
+
+
 // ==========================================
-// 1. PREVIEW PDF TEXT
+// 1. PREVIEW PDF TEXT USING POPPLER
 // ==========================================
 
 const previewPdfText = async (req, res) => {
 
-    if (!req.file) {
-        return res.status(400).json({
-            success: false,
-            message: "Please select a PDF file."
-        });
-    }
-
-    // Verify actual PDF signature.
-    const fileSignature = req.file.buffer
-        .subarray(0, 5)
-        .toString();
-
-    if (fileSignature !== "%PDF-") {
-        return res.status(400).json({
-            success: false,
-            message: "The uploaded file is not a valid PDF."
-        });
-    }
-
-    let parser;
+    let tempDir;
 
     try {
 
-        parser = new PDFParse({
-            data: req.file.buffer
-        });
+        // 1. Check uploaded PDF
 
-        // Extract original embedded PDF text.
-        // Automatic OCR replacement is intentionally disabled.
-        const result = await parser.getText();
+        if (!req.file || !req.file.buffer) {
+            return res.status(400).json({
+                success: false,
+                message: "Please upload a PDF file."
+            });
+        }
 
-        const extractedText = (result.text || "").trim();
+        if (req.file.size > MAX_PDF_SIZE) {
+            return res.status(413).json({
+                success: false,
+                message: "PDF file is too large. Maximum size is 10 MB."
+            });
+        }
+
+
+        // 2. Validate PDF signature
+
+        const fileSignature = req.file.buffer
+            .subarray(0, 5)
+            .toString();
+
+        if (fileSignature !== "%PDF-") {
+            return res.status(400).json({
+                success: false,
+                message: "The uploaded file is not a valid PDF."
+            });
+        }
+
+
+        // 3. Create temporary directory
+
+        tempDir = await fs.mkdtemp(
+            path.join(os.tmpdir(), "exam-pdf-")
+        );
+
+        const inputPath = path.join(tempDir, "input.pdf");
+        const outputPath = path.join(tempDir, "output.txt");
+
+
+        // 4. Save uploaded PDF temporarily
+
+        await fs.writeFile(inputPath, req.file.buffer);
+
+
+        // 5. Extract text using Poppler
+
+        const popplerExecutable =
+            process.env.POPPLER_PDFTOTEXT_PATH || "pdftotext";
+
+        await execFileAsync(
+            popplerExecutable,
+            [
+                "-layout",
+                "-enc",
+                "UTF-8",
+                inputPath,
+                outputPath
+            ],
+            {
+                windowsHide: true,
+                timeout: 60000,
+                maxBuffer: 10 * 1024 * 1024
+            }
+        );
+
+
+        // 6. Read extracted text
+
+        let extractedText = await fs.readFile(
+            outputPath,
+            "utf8"
+        );
+
+        extractedText = extractedText.trim();
+
+
+        // 7. Get original filename safely
+
+        const originalFilename = String(
+            req.file.originalname || "question-paper.pdf"
+        ).replace(/\\/g, "/");
+
+        const filename = path.posix
+            .basename(originalFilename)
+            .slice(0, 255);
+
+
+        // 8. Validate extracted text
+
+        if (extractedText.length > MAX_EXTRACTED_TEXT_LENGTH) {
+            return res.status(413).json({
+                success: false,
+                message: "Extracted PDF text is too large."
+            });
+        }
 
         if (!extractedText) {
             return res.status(422).json({
                 success: false,
-                message:
-                    "This PDF has no selectable text. Image-only PDFs need a separate OCR review process."
+                message: "No selectable text found in this PDF. Scanned PDFs require OCR."
             });
         }
 
-        // Parse original extracted text.
+
+        // 9. Parse MCQ questions
+
         const parsedResult = parseMcqText(extractedText);
+
+
+        // 10. Return preview
 
         return res.status(200).json({
 
             success: true,
 
-            message: "PDF text extracted. Please review the questions.",
+            message: "PDF text extracted successfully using Poppler. Please review the questions.",
 
-            filename: req.file.originalname,
+            filename,
 
             characterCount: extractedText.length,
 
-            extractionMethod: "embedded-text",
+            extractionMethod: "poppler-pdftotext",
 
             text: extractedText,
 
@@ -77,14 +161,30 @@ const previewPdfText = async (req, res) => {
 
             answerKeyDetected: parsedResult.answerKeyDetected,
 
+            answerKeyEntries: parsedResult.answerKeyEntries || 0,
+
             warning:
-                "Automatic OCR is disabled to prevent false question detection. Hindi characters may still need manual correction."
+                "Please review all extracted Hindi characters, questions, options and answers before saving. Scanned PDFs require OCR."
 
         });
 
     } catch (error) {
 
-        console.error("PDF Extraction Error:", error);
+        console.error("Poppler PDF Extraction Error:", error);
+
+        if (error.code === "ENOENT") {
+            return res.status(500).json({
+                success: false,
+                message: "Poppler pdftotext was not found. Please install Poppler and configure its PATH."
+            });
+        }
+
+        if (error.killed) {
+            return res.status(422).json({
+                success: false,
+                message: "PDF text extraction timed out. Please try another PDF."
+            });
+        }
 
         return res.status(422).json({
             success: false,
@@ -93,15 +193,30 @@ const previewPdfText = async (req, res) => {
 
     } finally {
 
-        if (parser) {
+        // 11. Delete temporary files
+
+        if (tempDir) {
+
             try {
-                await parser.destroy();
-            } catch (error) {
-                console.error("PDF cleanup error:", error);
+
+                await fs.rm(tempDir, {
+                    recursive: true,
+                    force: true
+                });
+
+            } catch (cleanupError) {
+
+                console.error(
+                    "Temporary PDF cleanup error:",
+                    cleanupError
+                );
+
             }
+
         }
 
     }
+
 };
 
 
@@ -121,7 +236,9 @@ const saveImportedExam = async (req, res) => {
             questions
         } = req.body;
 
-        // Validate basic exam details.
+
+        // Validate title and subject
+
         if (
             typeof title !== "string" ||
             typeof subject !== "string" ||
@@ -144,6 +261,9 @@ const saveImportedExam = async (req, res) => {
             });
         }
 
+
+        // Validate description
+
         if (
             description !== undefined &&
             (
@@ -157,7 +277,9 @@ const saveImportedExam = async (req, res) => {
             });
         }
 
-        // Validate duration.
+
+        // Validate duration
+
         const examDuration = Number(duration);
 
         if (
@@ -171,7 +293,9 @@ const saveImportedExam = async (req, res) => {
             });
         }
 
-        // Validate question count.
+
+        // Validate questions count
+
         if (
             !Array.isArray(questions) ||
             questions.length < 1 ||
@@ -183,7 +307,9 @@ const saveImportedExam = async (req, res) => {
             });
         }
 
-        // Validate and sanitize questions.
+
+        // Validate individual questions
+
         const validatedQuestions = [];
 
         for (const question of questions) {
@@ -207,7 +333,11 @@ const saveImportedExam = async (req, res) => {
                 });
             }
 
+
+            // Validate correct answer
+
             const correctAnswer = Number(question.correctAnswer);
+
             const marks = Number(question.marks);
 
             if (
@@ -222,6 +352,9 @@ const saveImportedExam = async (req, res) => {
                 });
             }
 
+
+            // Validate marks
+
             if (
                 String(question.marks ?? "").trim() === "" ||
                 !Number.isSafeInteger(marks) ||
@@ -232,6 +365,9 @@ const saveImportedExam = async (req, res) => {
                     message: "Every question must have valid positive marks."
                 });
             }
+
+
+            // Add validated question
 
             validatedQuestions.push({
 
@@ -249,7 +385,9 @@ const saveImportedExam = async (req, res) => {
 
         }
 
-        // Calculate total marks on the server.
+
+        // Calculate total marks on server
+
         const totalMarks = validatedQuestions.reduce(
             (total, question) => total + question.marks,
             0
@@ -262,7 +400,9 @@ const saveImportedExam = async (req, res) => {
             });
         }
 
-        // Create exam draft.
+
+        // Create exam draft
+
         const exam = await Exam.create({
 
             title: title.trim(),
@@ -282,6 +422,9 @@ const saveImportedExam = async (req, res) => {
             status: "draft"
 
         });
+
+
+        // Success response
 
         return res.status(201).json({
 
@@ -321,6 +464,10 @@ const saveImportedExam = async (req, res) => {
 
 };
 
+
+// ==========================================
+// 3. EXPORT CONTROLLERS
+// ==========================================
 
 module.exports = {
     previewPdfText,

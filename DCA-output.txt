@@ -1,0 +1,946 @@
+Q1. कं प्यूटर क्या है? / What is a computer?
+
+(A) इलेक्ट्रॉनिक मशीन / Electronic Machine
+(B) यांत्रिक मशीन / Mechanical Machine
+(C) बिजली का तार / Electric Wire
+(D) इनमें से कोई नहीं / None of these
+
+Answer: (A) इलेक्ट्रॉनिक मशीन / Electronic Machine
+
+Q2. कं प्यूटर का मस्तिष्क किसे कहा जाता है? / Which is known as the brain of a computer?
+
+(A) Monitor
+(B) CPU
+(C) Keyboard
+(D) Mouse
+
+Answer: (B) CPU
+
+Q3. कं प्यूटर में डेटा दर्ज करने के लिए किसका उपयोग होता है? / Which device is used to enter
+data into a computer?
+
+(A) Monitor
+(B) Printer
+(C) Keyboard
+(D) Speaker
+
+Answer: (C) Keyboard
+
+Q4. इनमें से कौन-सा आउटपुट डिवाइस है? / Which of the following is an output device?
+
+(A) Mouse
+(B) Keyboard
+(C) Scanner
+(D) Monitor
+
+Answer: (D) Monitor
+
+Q5. कं प्यूटर की स्थायी मेमोरी कौन-सी है? / Which is the permanent memory of a computer?
+
+(A) RAM
+(B) ROM
+(C) Cache
+(D) Register
+
+Answer: (B) ROM
+Q6. कं प्यूटर में गणना कौन करता है? / Which unit performs calculations in a computer?
+
+(A) CU
+(B) ALU
+(C) RAM
+(D) ROM
+
+Answer: (B) ALU
+
+Q7. कं प्यूटर की फु ल फॉर्म के रूप में सामान्यतः किसे पढ़ाया जाता है? / Which is commonly
+taught as the full form of computer?
+
+(A) Common Operating Machine Particularly Used for Technical and Educational Research
+(B) Central Operating Machine
+(C) Computer Operating Machine
+(D) None of these
+
+Answer: (A) Common Operating Machine Particularly Used for Technical and Educational
+Research
+
+Q8. कं प्यूटर में डेटा की सबसे छोटी इकाई कौन-सी है? / What is the smallest unit of data in a
+computer?
+
+(A) Byte
+(B) Bit
+(C) KB
+(D) MB
+
+Answer: (B) Bit
+
+Q9. 1 Byte में कितने Bits होते हैं? / How many bits are there in 1 byte?
+
+(A) 4
+(B) 8
+(C) 16
+(D) 32
+
+Answer: (B) 8
+
+Q10. कं प्यूटर किस भाषा को सीधे समझता है? / Which language does a computer directly
+understand?
+
+(A) Hindi
+(B) English
+(C) Machine Language
+(D) Python
+
+Answer: (C) Machine Language
+
+Q11. बाइनरी संख्या प्रणाली का आधार क्या है? / What is the base of the binary number system?
+(A) 2
+(B) 8
+(C) 10
+(D) 16
+
+Answer: (A) 2
+
+Q12. दशमलव संख्या प्रणाली का आधार क्या है? / What is the base of the decimal number system?
+
+(A) 2
+(B) 8
+(C) 10
+(D) 16
+
+Answer: (C) 10
+
+Q13. ऑक्टल संख्या प्रणाली में कौन-से अंक प्रयोग होते हैं? / Which digits are used in the octal
+number system?
+
+(A) 0–1
+(B) 0–7
+(C) 0–9
+(D) 0–15
+
+Answer: (B) 0–7
+
+Q14. हेक्साडेसिमल संख्या प्रणाली का आधार क्या है? / What is the base of the hexadecimal number
+system?
+
+(A) 2
+(B) 8
+(C) 10
+(D) 16
+
+Answer: (D) 16
+
+Q15. दशमलव संख्या 10 का बाइनरी रूप क्या है? / What is the binary equivalent of decimal 10?
+
+(A) 1000
+(B) 1010
+(C) 1100
+(D) 1110
+
+Answer: (B) 1010
+
+Q16. ऑपरेटिंग सिस्टम का मुख्य कार्य क्या है? / What is the main function of an operating
+system?
+
+(A) गेम खेलना / Playing games
+(B) कं प्यूटर संसाधनों का प्रबंधन / Managing computer resources
+(C) प्रिंट करना / Printing
+(D) के वल इंटरनेट चलाना / Only browsing the internet
+
+Answer: (B) Managing computer resources
+
+Q17. इनमें से कौन-सा ऑपरेटिंग सिस्टम है? / Which of the following is an operating system?
+
+(A) MS Word
+(B) Windows
+(C) Photoshop
+(D) CorelDRAW
+
+Answer: (B) Windows
+
+Q18. Linux किस प्रकार का सॉफ्टवेयर है? / What type of software is Linux?
+
+(A) Operating System
+(B) Application Software
+(C) Antivirus
+(D) Browser
+
+Answer: (A) Operating System
+
+Q19. GUI का पूरा नाम क्या है? / What is the full form of GUI?
+
+(A) General User Interface
+(B) Graphical User Interface
+(C) Global User Internet
+(D) Graphic Utility Interface
+
+Answer: (B) Graphical User Interface
+
+Q20. कं प्यूटर को बंद करने की प्रक्रिया क्या कहलाती है? / What is the process of turning off a
+computer called?
+
+(A) Restart
+(B) Shutdown
+(C) Booting
+(D) Login
+
+Answer: (B) Shutdown
+
+Q21. MS Word का उपयोग किस लिए किया जाता है? / What is MS Word used for?
+
+(A) Document बनाने के लिए / Creating documents
+(B) Video editing
+(C) Programming only
+(D) Drawing circuits
+
+Answer: (A) Creating documents
+
+Q22. MS Word में टेक्स्ट को Bold करने की Shortcut Key क्या है? / What is the shortcut key to
+make text bold in MS Word?
+
+(A) Ctrl + B
+(B) Ctrl + I
+(C) Ctrl + U
+(D) Ctrl + P
+
+Answer: (A) Ctrl + B
+
+Q23. किसी डॉक्यूमेंट को सेव करने की Shortcut Key क्या है? / What is the shortcut key to save a
+document?
+
+(A) Ctrl + A
+(B) Ctrl + S
+(C) Ctrl + C
+(D) Ctrl + V
+
+Answer: (B) Ctrl + S
+
+Q24. टेक्स्ट को Italic करने की Shortcut Key क्या है? / What is the shortcut key to italicize text?
+
+(A) Ctrl + B
+(B) Ctrl + U
+(C) Ctrl + I
+(D) Ctrl + X
+
+Answer: (C) Ctrl + I
+
+Q25. MS Word में Spelling और Grammar जाँचने की Key कौन-सी है? / Which key is used for
+Spelling and Grammar check in MS Word?
+
+(A) F1
+(B) F5
+(C) F7
+(D) F12
+
+Answer: (C) F7
+
+Q26. MS Excel किस प्रकार का सॉफ्टवेयर है? / What type of software is MS Excel?
+
+(A) Word Processor
+(B) Spreadsheet
+(C) Presentation
+(D) Web Browser
+Answer: (B) Spreadsheet
+
+Q27. Excel में Row और Column के मिलने से क्या बनता है? / What is formed by the intersection
+of a row and a column in Excel?
+
+(A) Table
+(B) Cell
+(C) Sheet
+(D) Chart
+
+Answer: (B) Cell
+
+Q28. Excel में Formula किस चिन्ह से शुरू होता है? / Which symbol is used to start a formula in
+Excel?
+
+(A) +
+(B) #
+(C) =
+(D) @
+
+Answer: (C) =
+
+Q29. Excel में संख्याओं का योग करने के लिए कौन-सा Function प्रयोग होता है? / Which function
+is used to add numbers in Excel?
+
+(A) COUNT
+(B) SUM
+(C) MAX
+(D) MIN
+
+Answer: (B) SUM
+
+Q30. Excel में Columns को किससे दर्शाया जाता है? / How are columns represented in Excel?
+
+(A) Numbers
+(B) Letters
+(C) Symbols
+(D) Colors
+
+Answer: (B) Letters
+
+Q31. MS PowerPoint का उपयोग किस लिए किया जाता है? / What is MS PowerPoint used for?
+
+(A) Presentation बनाने के लिए / Creating presentations
+(B) Calculation
+(C) Typing only
+(D) Database management
+
+Answer: (A) Creating presentations
+Q32. PowerPoint में एक पेज को क्या कहते हैं? / What is one page in PowerPoint called?
+
+(A) Document
+(B) Slide
+(C) Cell
+(D) Sheet
+
+Answer: (B) Slide
+
+Q33. PowerPoint में Slide Show शुरू करने की Key कौन-सी है? / Which key starts a slide show in
+PowerPoint?
+
+(A) F2
+(B) F5
+(C) F7
+(D) F12
+
+Answer: (B) F5
+
+Q34. इंटरनेट का उपयोग किस लिए किया जाता है? / What is the Internet used for?
+
+(A) Information sharing
+(B) Communication
+(C) Online services
+(D) All of the above
+
+Answer: (D) All of the above
+
+Q35. WWW का पूरा नाम क्या है? / What is the full form of WWW?
+
+(A) World Wide Web
+(B) World Web Window
+(C) Wide World Work
+(D) Web World Wide
+
+Answer: (A) World Wide Web
+
+Q36. कं प्यूटर नेटवर्क में LAN का पूरा नाम क्या है? / What is the full form of LAN in computer
+networking?
+
+(A) Local Area Network
+(B) Large Area Network
+(C) Long Area Network
+(D) Logical Area Network
+
+Answer: (A) Local Area Network
+
+Q37. ई-मेल का पूरा नाम क्या है? / What is the full form of E-mail?
+
+(A) Easy Mail
+(B) Electronic Mail
+(C) Electric Message
+(D) Express Mail
+
+Answer: (B) Electronic Mail
+
+Q38. ई-मेल में फाइल भेजने के लिए किस विकल्प का उपयोग होता है? / Which option is used to
+send a file in an email?
+
+(A) Reply
+(B) Forward
+(C) Attachment
+(D) Delete
+
+Answer: (C) Attachment
+
+Q39. ऑनलाइन खरीदारी को क्या कहते हैं? / What is online shopping called?
+
+(A) E-Commerce
+(B) E-Learning
+(C) E-Mail
+(D) E-Governance
+
+Answer: (A) E-Commerce
+
+Q40. CorelDRAW मुख्य रूप से किस प्रकार के ग्राफिक्स के लिए प्रयोग होता है? / CorelDRAW is
+mainly used for which type of graphics?
+
+(A) Raster Graphics
+(B) Vector Graphics
+(C) Audio Graphics
+(D) Video Graphics
+
+Answer: (B) Vector Graphics
+
+Q41. कं प्यूटर की किस मेमोरी को Volatile Memory कहा जाता है? / Which computer memory is
+known as volatile memory?
+
+(A) ROM
+(B) RAM
+(C) Hard Disk
+(D) DVD
+
+Answer: (B) RAM
+
+Q42. निम्न में से कौन-सा Secondary Storage Device है? / Which of the following is a secondary
+storage device?
+
+(A) Register
+(B) Cache
+(C) Hard Disk
+(D) RAM
+
+Answer: (C) Hard Disk
+
+Q43. कं प्यूटर में POST का पूरा नाम क्या है? / What is the full form of POST in computers?
+
+(A) Power On Self Test
+(B) Program Operating System Test
+(C) Power Operating Software Tool
+(D) Primary Output System Test
+
+Answer: (A) Power On Self Test
+
+Q44. कं प्यूटर में CU का मुख्य कार्य क्या है? / What is the main function of the Control Unit (CU)?
+
+(A) Performing calculations
+(B) Controlling instructions
+(C) Storing data
+(D) Printing
+
+Answer: (B) Controlling instructions
+
+Q45. दशमलव संख्या 25 का बाइनरी रूप क्या है? / What is the binary equivalent of decimal 25?
+
+(A) 11001
+(B) 10101
+(C) 11100
+(D) 10011
+
+Answer: (A) 11001
+
+Q46. बाइनरी संख्या 1010 का दशमलव मान क्या है? / What is the decimal value of binary 1010?
+
+(A) 8
+(B) 9
+(C) 10
+(D) 12
+
+Answer: (C) 10
+
+Q47. हेक्साडेसिमल संख्या प्रणाली में A का दशमलव मान कितना होता है? / What is the decimal
+value of A in hexadecimal?
+
+(A) 10
+(B) 11
+(C) 12
+(D) 15
+
+Answer: (A) 10
+Q48. ऑक्टल संख्या 17 का दशमलव मान क्या है? / What is the decimal value of octal 17?
+
+(A) 13
+(B) 14
+(C) 15
+(D) 16
+
+Answer: (C) 15
+
+Q49. कं प्यूटर में Booting का क्या अर्थ है? / What does booting mean in a computer?
+
+(A) Formatting a computer
+(B) Starting a computer
+(C) Deleting a file
+(D) Printing
+
+Answer: (B) Starting a computer
+
+Q50. निम्न में से कौन-सा Open Source Operating System है? / Which of the following is an open-
+source operating system?
+
+(A) Linux
+(B) MS Word
+(C) MS Excel
+(D) PowerPoint
+
+Answer: (A) Linux
+
+Q51. Multitasking का क्या अर्थ है? / What does multitasking mean?
+
+(A) Performing only one task
+(B) Handling multiple tasks at a time
+(C) Shutting down a computer
+(D) Deleting data
+
+Answer: (B) Handling multiple tasks at a time
+
+Q52. निम्न में से कौन-सा Utility Software है? / Which of the following is utility software?
+
+(A) Disk Cleanup
+(B) MS Word
+(C) PowerPoint
+(D) Paint
+
+Answer: (A) Disk Cleanup
+
+Q53. MS Word में Page Orientation के कितने मुख्य प्रकार होते हैं? / How many main types of page
+orientation are there in MS Word?
+(A) 1
+(B) 2
+(C) 3
+(D) 4
+
+Answer: (B) 2
+
+Q54. MS Word में Mail Merge का उपयोग किस लिए होता है? / What is Mail Merge used for in
+MS Word?
+
+(A) Creating pictures
+(B) Creating personalized letters for multiple recipients
+(C) Deleting files
+(D) Changing page color
+
+Answer: (B) Creating personalized letters for multiple recipients
+
+Q55. MS Word में Header और Footer कहाँ दिखाई देते हैं? / Where do Header and Footer appear in
+MS Word?
+
+(A) Only in the middle
+(B) At the top and bottom of a page
+(C) Only on the right
+(D) Only on the left
+
+Answer: (B) At the top and bottom of a page
+
+Q56. MS Word में Find की Shortcut Key क्या है? / What is the shortcut key for Find in MS Word?
+
+(A) Ctrl + F
+(B) Ctrl + H
+(C) Ctrl + G
+(D) Ctrl + D
+
+Answer: (A) Ctrl + F
+
+Q57. Excel में किसी Cell का Address किससे बनता है? / What forms the address of a cell in Excel?
+
+(A) Row number only
+(B) Column letter and row number
+(C) Sheet name only
+(D) Formula only
+
+Answer: (B) Column letter and row number
+
+Q58. Excel में औसत निकालने के लिए कौन-सा Function प्रयोग किया जाता है? / Which function
+is used to calculate the average in Excel?
+
+(A) SUM()
+(B) COUNT()
+(C) AVERAGE()
+(D) MAX()
+
+Answer: (C) AVERAGE()
+
+Q59. Excel में Absolute Cell Reference का उदाहरण कौन-सा है? / Which is an example of an
+absolute cell reference in Excel?
+
+(A) A1
+(B) $A$1
+(C) A$
+(D) $1A
+
+Answer: (B) $A$1
+
+Q60. Excel में डेटा को बढ़ते या घटते क्रम में व्यवस्थित करने की प्रक्रिया क्या कहलाती है? /
+What is the process of arranging data in ascending or descending order called?
+
+(A) Filtering
+(B) Sorting
+(C) Formatting
+(D) Editing
+
+Answer: (B) Sorting
+
+Q61. Excel में Chart का उपयोग किस लिए किया जाता है? / What is a chart used for in Excel?
+
+(A) To represent data graphically
+(B) To delete data
+(C) To save a file
+(D) To type text
+
+Answer: (A) To represent data graphically
+
+Q62. Excel में किसी शर्त के आधार पर डेटा दिखाने के लिए किसका उपयोग होता है? / Which
+feature is used to display data based on a condition in Excel?
+
+(A) Filter
+(B) Merge
+(C) Wrap Text
+(D) Freeze
+
+Answer: (A) Filter
+
+Q63. PowerPoint में एक Slide से दूसरी Slide पर जाने के प्रभाव को क्या कहते हैं? / What is the
+effect of moving from one slide to another called?
+
+(A) Animation
+(B) Transition
+(C) Formatting
+(D) Design
+
+Answer: (B) Transition
+
+Q64. PowerPoint में किसी Object पर Movement Effect लगाने को क्या कहते हैं? / What is
+applying a movement effect to an object in PowerPoint called?
+
+(A) Transition
+(B) Animation
+(C) Layout
+(D) Theme
+
+Answer: (B) Animation
+
+Q65. PowerPoint में सभी Slides के डिजाइन को नियंत्रित करने के लिए किसका उपयोग किया
+जाता है? / Which feature is used to control the design of all slides in PowerPoint?
+
+(A) Slide Master
+(B) Slide Sorter
+(C) Notes Page
+(D) Reading View
+
+Answer: (A) Slide Master
+
+Q66. इंटरनेट पर वेबसाइट देखने के लिए किस सॉफ्टवेयर का उपयोग होता है? / Which software is
+used to view websites on the Internet?
+
+(A) Compiler
+(B) Web Browser
+(C) Antivirus
+(D) Calculator
+
+Answer: (B) Web Browser
+
+Q67. URL का पूरा नाम क्या है? / What is the full form of URL?
+
+(A) Uniform Resource Locator
+(B) Universal Record Link
+(C) Uniform Read Language
+(D) User Resource Location
+
+Answer: (A) Uniform Resource Locator
+
+Q68. नेटवर्क में Router का मुख्य कार्य क्या है? / What is the main function of a router in a
+network?
+
+(A) Creating documents
+(B) Forwarding data between networks
+(C) Editing photos
+(D) Removing viruses
+Answer: (B) Forwarding data between networks
+
+Q69. नकली वेबसाइट या ई-मेल के माध्यम से गोपनीय जानकारी चुराने की कोशिश क्या कहलाती
+है? / What is the attempt to steal confidential information through fake websites or emails called?
+
+(A) Formatting
+(B) Phishing
+(C) Browsing
+(D) Downloading
+
+Answer: (B) Phishing
+
+Q70. Firewall का मुख्य कार्य क्या है? / What is the main function of a firewall?
+
+(A) Providing security by controlling network traffic
+(B) Creating photos
+(C) Typing documents
+(D) Playing videos
+
+Answer: (A) Providing security by controlling network traffic
+
+Q71. ई-मेल में CC का पूरा नाम क्या है? / What is the full form of CC in email?
+
+(A) Carbon Copy
+(B) Computer Copy
+(C) Common Contact
+(D) Central Communication
+
+Answer: (A) Carbon Copy
+
+Q72. ई-मेल में BCC का उपयोग क्यों किया जाता है? / Why is BCC used in email?
+
+(A) To delete a message
+(B) To hide recipients' email addresses from other recipients
+(C) To download files
+(D) To print emails
+
+Answer: (B) To hide recipients' email addresses from other recipients
+
+Q73. Social Networking का मुख्य उद्देश्य क्या है? / What is the main purpose of social
+networking?
+
+(A) Online connection and communication between people
+(B) Performing calculations only
+(C) Creating operating systems
+(D) Repairing hardware
+
+Answer: (A) Online connection and communication between people
+Q74. ई-कॉमर्स में B2C का क्या अर्थ है? / What does B2C mean in e-commerce?
+
+(A) Business to Customer
+(B) Business to Computer
+(C) Buyer to Company
+(D) Bank to Customer
+
+Answer: (A) Business to Customer
+
+Q75. ऑनलाइन बैंकिं ग का उपयोग किस लिए किया जाता है? / What is online banking used for?
+
+(A) Online transactions
+(B) Checking balance
+(C) Bill payments
+(D) All of the above
+
+Answer: (D) All of the above
+
+Q76. UPI का पूरा नाम क्या है? / What is the full form of UPI?
+
+(A) Unified Payments Interface
+(B) Universal Payment Internet
+(C) United Payment Information
+(D) User Payment Interface
+
+Answer: (A) Unified Payments Interface
+
+Q77. CorelDRAW में Object को Duplicate करने की Shortcut Key क्या है? / What is the shortcut
+key to duplicate an object in CorelDRAW?
+
+(A) Ctrl + D
+(B) Ctrl + P
+(C) Ctrl + S
+(D) Ctrl + E
+
+Answer: (A) Ctrl + D
+
+Q78. CorelDRAW में Bezier Tool का उपयोग किस लिए किया जाता है? / What is the Bezier Tool
+used for in CorelDRAW?
+
+(A) Deleting text
+(B) Drawing straight and curved lines
+(C) Saving files
+(D) Removing colors
+
+Answer: (B) Drawing straight and curved lines
+
+Q79. Photoshop में किसी Image के अनावश्यक हिस्से को हटाने के लिए किस Tool का उपयोग
+किया जाता है? / Which tool is used to remove unwanted parts of an image in Photoshop?
+(A) Crop Tool
+(B) Text Tool
+(C) Zoom Tool
+(D) Hand Tool
+
+Answer: (A) Crop Tool
+
+Q80. Photoshop में Layers का उपयोग किस लिए किया जाता है? / What are layers used for in
+Photoshop?
+
+(A) To edit different elements independently
+(B) To shut down the computer
+(C) To browse the internet
+(D) To print files
+
+Answer: (A) To edit different elements independently
+
+Q81. यदि बाइनरी संख्या (101101)₂ है, तो इसका दशमलव मान क्या होगा? / What is the decimal
+equivalent of (101101)₂?
+
+(A) 43
+(B) 44
+(C) 45
+(D) 46
+
+Answer: (C) 45
+
+Q82. दशमलव संख्या 156 का हेक्साडेसिमल रूप क्या है? / What is the hexadecimal equivalent of
+decimal 156?
+
+(A) 9A
+(B) 9C
+(C) 8C
+(D) AC
+
+Answer: (B) 9C
+
+Q83. बाइनरी संख्या (1101)₂ का ऑक्टल रूप क्या होगा? / What is the octal equivalent of (1101)₂?
+
+(A) 13
+(B) 14
+(C) 15
+(D) 16
+
+Answer: (B) 15
+
+Q84. निम्न में से कौन-सी मेमोरी सबसे तेज होती है? / Which of the following memories is the
+fastest?
+(A) Hard Disk
+(B) RAM
+(C) Cache Memory
+(D) DVD
+
+Answer: (C) Cache Memory
+
+Q85. Operating System में Deadlock की स्थिति कब उत्पन्न होती है? / When does a deadlock
+occur in an operating system?
+
+(A) When all programs are closed
+(B) When processes wait indefinitely for resources held by each other
+(C) When the computer restarts
+(D) When a file is saved
+
+Answer: (B) When processes wait indefinitely for resources held by each other
+
+Q86. निम्न में से कौन-सा CPU Scheduling Algorithm है? / Which of the following is a CPU
+scheduling algorithm?
+
+(A) FIFO
+(B) Round Robin
+(C) SJF
+(D) All of the above
+
+Answer: (D) All of the above
+
+Q87. MS Word में किसी Document में सभी स्थानों पर एक शब्द को दूसरे शब्द से बदलने के लिए
+किसका उपयोग होता है? / Which feature is used to replace a word throughout a document in MS
+Word?
+
+(A) Find
+(B) Replace
+(C) Select All
+(D) Word Count
+
+Answer: (B) Replace
+
+Q88. MS Word में Section Break का उपयोग किस लिए किया जाता है? / What is a Section Break
+used for in MS Word?
+
+(A) To apply different formatting to different sections of a document
+(B) To delete a document
+(C) To copy text
+(D) To print a page
+
+Answer: (A) To apply different formatting to different sections of a document
+
+Q89. Excel में =IF(A1>=40,"Pass","Fail") का परिणाम क्या होगा यदि A1 में 35 है? / What will be
+the result of =IF(A1>=40,"Pass","Fail") if A1 contains 35?
+(A) Pass
+(B) Fail
+(C) 40
+(D) TRUE
+
+Answer: (B) Fail
+
+Q90. Excel में VLOOKUP Function किस कार्य के लिए प्रयोग होता है? / What is the VLOOKUP
+function used for in Excel?
+
+(A) Vertical Lookup
+(B) Horizontal Lookup
+(C) Data Deletion
+(D) Cell Formatting
+
+Answer: (A) Vertical Lookup
+
+Q91. Excel में यदि Formula =A1*$B$1 को नीचे की ओर Copy किया जाए, तो $B$1 का क्या
+होगा? / What happens to $B$1 when the formula =A1*$B$1 is copied downward?
+
+(A) Both row and column change
+(B) Only row changes
+(C) Cell reference remains fixed
+(D) Only column changes
+
+Answer: (C) Cell reference remains fixed
+
+Q92. PowerPoint में Rehearse Timings का उपयोग किस लिए होता है? / What is Rehearse Timings
+used for in PowerPoint?
+
+(A) To set slide timings
+(B) To edit photos
+(C) To delete files
+(D) To change text color
+
+Answer: (A) To set slide timings
+
+Q93. नेटवर्क में DNS का मुख्य कार्य क्या है? / What is the main function of DNS in networking?
+
+(A) Deleting IP addresses
+(B) Translating domain names into IP addresses
+(C) Printing data
+(D) Removing viruses
+
+Answer: (B) Translating domain names into IP addresses
+
+Q94. HTTPS में S का क्या अर्थ है? / What does S stand for in HTTPS?
+
+(A) System
+(B) Secure
+(C) Server
+(D) Software
+
+Answer: (B) Secure
+
+Q95. Symmetric Encryption में कौन-सी Key प्रयोग होती है? / Which key is used in symmetric
+encryption?
+
+(A) Only Public Key
+(B) Only Private Key
+(C) Same Secret Key for encryption and decryption
+(D) No key
+
+Answer: (C) Same Secret Key for encryption and decryption
+
+Q96. ई-मेल में SMTP Protocol का उपयोग किस लिए किया जाता है? / What is SMTP used for in
+email?
+
+(A) Sending emails
+(B) Receiving emails
+(C) Creating websites
+(D) Compressing files
+
+Answer: (A) Sending emails
+
+Q97. E-Commerce में SSL/TLS का मुख्य उपयोग क्या है? / What is the main use of SSL/TLS in e-
+commerce?
+
+(A) Changing website design
+(B) Securing data communication
+(C) Displaying online advertisements
+(D) Changing product prices
+
+Answer: (B) Securing data communication
+
+Q98. CorelDRAW में PowerClip का उपयोग किस लिए किया जाता है? / What is PowerClip used
+for in CorelDRAW?
+
+(A) To place an object or image inside another object
+(B) To type text
+(C) To print a file
+(D) To shut down a computer
+
+Answer: (A) To place an object or image inside another object
+
+Q99. Photoshop में PSD का पूरा नाम क्या है? / What is the full form of PSD in Photoshop?
+
+(A) Photoshop Document
+(B) Photo System Data
+(C) Picture Software Design
+(D) Photoshop Digital
+
+Answer: (A) Photoshop Document
+
+Q100. Photoshop में RGB Color Mode में कितने Color Channels होते हैं? / How many color
+channels are there in RGB color mode in Photoshop?
+
+(A) 1
+(B) 2
+(C) 3
+(D) 4
+Answer: (C) 3
+

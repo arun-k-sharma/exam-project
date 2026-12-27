@@ -60,10 +60,158 @@ async function readResponse(response) {
 }
 
 // ==========================================
-// 4. CHECK ANSWER STATUS
+// 4. SUBMISSION SUCCESS SCREEN
+// ==========================================
+
+function showSubmissionConfirmation() {
+
+    // Exit fullscreen after successful submission
+    if (document.fullscreenElement && document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
+    }
+
+    document.title = "Examination Submitted Successfully";
+
+    const style = document.createElement("style");
+
+    style.textContent = `
+        .submission-success-page {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: #f4f7fb;
+            font-family: Arial, sans-serif;
+            box-sizing: border-box;
+        }
+
+        .submission-success-card {
+            width: 100%;
+            max-width: 520px;
+            background: #ffffff;
+            padding: 45px 30px;
+            border-radius: 18px;
+            text-align: center;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+            box-sizing: border-box;
+        }
+
+        .submission-success-icon {
+            width: 85px;
+            height: 85px;
+            margin: 0 auto 25px;
+            border-radius: 50%;
+            background: #dcfce7;
+            color: #16a34a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            font-weight: bold;
+        }
+
+        .submission-success-card h1 {
+            color: #166534;
+            font-size: 28px;
+            margin: 0 0 15px;
+        }
+
+        .submission-success-card p {
+            color: #64748b;
+            font-size: 16px;
+            line-height: 1.7;
+            margin: 0 0 22px;
+        }
+
+        .submission-success-status {
+            display: inline-block;
+            background: #dcfce7;
+            color: #166534;
+            padding: 9px 18px;
+            border-radius: 30px;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 25px;
+        }
+
+        .submission-dashboard-btn {
+            display: inline-block;
+            background: #800020;
+            color: #ffffff;
+            text-decoration: none;
+            padding: 13px 25px;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: background 0.2s ease;
+        }
+
+        .submission-dashboard-btn:hover {
+            background: #600018;
+        }
+
+        @media (max-width: 480px) {
+            .submission-success-card {
+                padding: 35px 20px;
+            }
+
+            .submission-success-card h1 {
+                font-size: 23px;
+            }
+        }
+    `;
+
+    document.head.appendChild(style);
+
+    // Replace examination interface with confirmation screen
+    document.body.innerHTML = `
+        <main class="submission-success-page">
+
+            <section
+                class="submission-success-card"
+                role="status"
+                aria-live="polite"
+            >
+
+                <div class="submission-success-icon" aria-hidden="true">
+                    &#10003;
+                </div>
+
+                <h1>Thank You!</h1>
+
+                <p>
+                    Your examination has been submitted successfully.
+                    Your responses have been recorded.
+                </p>
+
+                <div class="submission-success-status">
+                    &#10003; Submission Confirmed
+                </div>
+
+                <p>
+                    You have successfully completed your examination.
+                    You may now return to your dashboard.
+                </p>
+
+                <a
+                    href="/student/dashboard"
+                    class="submission-dashboard-btn"
+                >
+                    Go to Student Dashboard
+                </a>
+
+            </section>
+
+        </main>
+    `;
+}
+
+// ==========================================
+// 5. CHECK ANSWER STATUS
 // ==========================================
 
 function isQuestionAnswered(index) {
+
     const card = questionCards[index];
 
     if (!card) {
@@ -76,7 +224,7 @@ function isQuestionAnswered(index) {
 }
 
 // ==========================================
-// 5. HIGHLIGHT SELECTED OPTIONS
+// 6. HIGHLIGHT SELECTED OPTIONS
 // ==========================================
 
 function updateSelectedOptionHighlights() {
@@ -107,7 +255,7 @@ function updateSelectedOptionHighlights() {
 }
 
 // ==========================================
-// 6. UPDATE QUESTION PALETTE
+// 7. UPDATE QUESTION PALETTE
 // ==========================================
 
 function updateQuestionPalette() {
@@ -186,7 +334,7 @@ function updateQuestionPalette() {
 }
 
 // ==========================================
-// 7. SHOW QUESTION
+// 8. SHOW QUESTION
 // ==========================================
 
 function showQuestion(index) {
@@ -242,7 +390,7 @@ function showQuestion(index) {
 }
 
 // ==========================================
-// 8. PREVIOUS QUESTION
+// 9. PREVIOUS QUESTION
 // ==========================================
 
 if (previousQuestionBtn) {
@@ -256,7 +404,7 @@ if (previousQuestionBtn) {
 }
 
 // ==========================================
-// 9. NEXT QUESTION
+// 10. NEXT QUESTION
 // ==========================================
 
 if (nextQuestionBtn) {
@@ -270,7 +418,7 @@ if (nextQuestionBtn) {
 }
 
 // ==========================================
-// 10. DIRECT QUESTION NAVIGATION
+// 11. DIRECT QUESTION NAVIGATION
 // ==========================================
 
 questionButtons.forEach(button => {
@@ -292,7 +440,7 @@ questionButtons.forEach(button => {
 });
 
 // ==========================================
-// 11. AUTOMATIC ANSWER SAVING
+// 12. AUTOMATIC ANSWER SAVING
 // ==========================================
 
 if (attemptForm) {
@@ -396,7 +544,7 @@ if (attemptForm) {
     });
 
 // ==========================================
-// 12. SUBMIT EXAMINATION
+// 13. SUBMIT EXAMINATION
 // ==========================================
 
     async function submitAttempt() {
@@ -478,18 +626,9 @@ if (attemptForm) {
 
             // Submission successful
             // Marks and result details are not shown to students.
-            if (saveStatus) {
+            showSubmissionConfirmation();
 
-                saveStatus.textContent =
-                    "✓ Examination submitted successfully. Your responses have been recorded.";
-
-            }
-
-            if (submitExamBtn) {
-
-                submitExamBtn.textContent = "Submitted";
-
-            }
+            return;
 
         } catch (error) {
 
@@ -556,7 +695,7 @@ if (attemptForm) {
     }
 
 // ==========================================
-// 13. MANUAL SUBMISSION
+// 14. MANUAL SUBMISSION
 // ==========================================
 
     if (submitExamBtn) {
@@ -582,7 +721,7 @@ if (attemptForm) {
     }
 
 // ==========================================
-// 14. COUNTDOWN TIMER
+// 15. COUNTDOWN TIMER
 // ==========================================
 
     function startTimer() {
@@ -659,7 +798,7 @@ if (attemptForm) {
     }
 
 // ==========================================
-// 15. INITIALIZE EXAM
+// 16. INITIALIZE EXAM
 // ==========================================
 
     if (questionCards.length > 0) {

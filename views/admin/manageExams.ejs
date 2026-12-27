@@ -1,141 +1,155 @@
 
-<div class="exam-form-container">
+<div class="admin-layout">
 
-    <div class="page-heading">
-        <div>
-            <h1>Manage Exams</h1>
-            <p>Create and manage your examinations.</p>
-        </div>
-
-        <a href="/admin/exams/create" class="back-btn">
-            + Create Exam
-        </a>
-    </div>
-
-    <% if (exams.length === 0) { %>
-
-        <div class="empty-state">
-            <h3>No examinations yet</h3>
-            <p>Create your first examination to get started.</p>
-        </div>
-
-    <% } else { %>
-
-        <% exams.forEach(exam => { %>
-
-            <div class="question-card">
-
-                <h3><%= exam.title %></h3>
-                <p><%= exam.subject %></p>
-
-                <p>Duration: <%= exam.duration %> minutes</p>
-                <p>Questions: <%= exam.questions.length %></p>
-                <p>Total Marks: <%= exam.totalMarks %></p>
-
-                <p>
-                    Status:
-                    <strong>
-                        <%= exam.status.toUpperCase() %>
-                    </strong>
-                </p>
-
-                <div class="exam-actions">
-
-                    <% if (exam.status === "draft") { %>
-
-                        <form action="/admin/exams/<%= exam._id %>/publish" method="POST">
-
-                            <input
-                                type="hidden"
-                                name="_csrf"
-                                value="<%= csrfToken %>"
-                            >
-
-                            <button type="submit" class="publish-btn">
-                                Publish Exam
-                            </button>
-                        </form>
-
-                    <% } else { %>
-
-                        <form action="/admin/exams/<%= exam._id %>/unpublish" method="POST">
-
-                            <input
-                                type="hidden"
-                                name="_csrf"
-                                value="<%= csrfToken %>"
-                            >
-
-                            <button type="submit" class="unpublish-btn">
-                                Unpublish Exam
-                            </button>
-                        </form>
-
-                    <% } %>
+    <!-- SHARED SIDEBAR -->
+    <%- include('partials/sidebar') %>
 
 
-                    <div class="result-release-section">
+    <!-- MAIN CONTENT -->
+    <main class="admin-content">
 
-                        <% if (exam.resultsReleased === true) { %>
+        <div class="exam-form-container">
 
-                            <p>
-                                <strong style="color: green;">
-                                    Results Released
-                                </strong>
-                            </p>
+            <div class="page-heading">
+                <div>
+                    <h1>Manage Exams</h1>
+                    <p>Create and manage your examinations.</p>
+                </div>
 
-                            <form
-                                action="/admin/exams/<%= exam._id %>/hide-results"
-                                method="POST"
-                                onsubmit="return confirm('Are you sure you want to hide these results from students?');"
-                            >
+                <a href="/admin/exams/create" class="back-btn">
+                    + Create Exam
+                </a>
+            </div>
 
-                                <input
-                                    type="hidden"
-                                    name="_csrf"
-                                    value="<%= csrfToken %>"
-                                >
 
-                                <button type="submit" class="unpublish-btn">
-                                    Hide Results
-                                </button>
+            <% if (exams.length === 0) { %>
 
-                            </form>
+                <div class="empty-state">
+                    <h3>No examinations yet</h3>
+                    <p>Create your first examination to get started.</p>
+                </div>
 
-                        <% } else { %>
+            <% } else { %>
 
-                            <p>
-                                <strong>Results Not Released</strong>
-                            </p>
+                <% exams.forEach(exam => { %>
 
-                            <form
-                                action="/admin/exams/<%= exam._id %>/release-results"
-                                method="POST"
-                                onsubmit="return confirm('Are you sure you want to release results to students?');"
-                            >
+                    <div class="question-card">
 
-                                <input
-                                    type="hidden"
-                                    name="_csrf"
-                                    value="<%= csrfToken %>"
-                                >
+                        <h3><%= exam.title %></h3>
+                        <p><%= exam.subject %></p>
 
-                                <button type="submit" class="publish-btn">
-                                    Release Results
-                                </button>
+                        <p>Duration: <%= exam.duration %> minutes</p>
+                        <p>Questions: <%= exam.questions.length %></p>
+                        <p>Total Marks: <%= exam.totalMarks %></p>
 
-                            </form>
+                        <p>
+                            Status:
+                            <strong>
+                                <%= exam.status.toUpperCase() %>
+                            </strong>
+                        </p>
 
-                        <% } %>
+                        <div class="exam-actions">
+
+                            <% if (exam.status === "draft") { %>
+
+                                <form action="/admin/exams/<%= exam._id %>/publish" method="POST">
+
+                                    <input
+                                        type="hidden"
+                                        name="_csrf"
+                                        value="<%= csrfToken %>"
+                                    >
+
+                                    <button type="submit" class="publish-btn">
+                                        Publish Exam
+                                    </button>
+                                </form>
+
+                            <% } else { %>
+
+                                <form action="/admin/exams/<%= exam._id %>/unpublish" method="POST">
+
+                                    <input
+                                        type="hidden"
+                                        name="_csrf"
+                                        value="<%= csrfToken %>"
+                                    >
+
+                                    <button type="submit" class="unpublish-btn">
+                                        Unpublish Exam
+                                    </button>
+                                </form>
+
+                            <% } %>
+
+
+                            <div class="result-release-section">
+
+                                <% if (exam.resultsReleased === true) { %>
+
+                                    <p>
+                                        <strong style="color: green;">
+                                            Results Released
+                                        </strong>
+                                    </p>
+
+                                    <form
+                                        action="/admin/exams/<%= exam._id %>/hide-results"
+                                        method="POST"
+                                        onsubmit="return confirm('Are you sure you want to hide these results from students?');"
+                                    >
+
+                                        <input
+                                            type="hidden"
+                                            name="_csrf"
+                                            value="<%= csrfToken %>"
+                                        >
+
+                                        <button type="submit" class="unpublish-btn">
+                                            Hide Results
+                                        </button>
+
+                                    </form>
+
+                                <% } else { %>
+
+                                    <p>
+                                        <strong>Results Not Released</strong>
+                                    </p>
+
+                                    <form
+                                        action="/admin/exams/<%= exam._id %>/release-results"
+                                        method="POST"
+                                        onsubmit="return confirm('Are you sure you want to release results to students?');"
+                                    >
+
+                                        <input
+                                            type="hidden"
+                                            name="_csrf"
+                                            value="<%= csrfToken %>"
+                                        >
+
+                                        <button type="submit" class="publish-btn">
+                                            Release Results
+                                        </button>
+
+                                    </form>
+
+                                <% } %>
+
+                            </div>
+
+                        </div>
 
                     </div>
 
-                </div>
+                <% }) %>
 
-            </div>
+            <% } %>
 
-        <% }) %>
+        </div>
 
-    <% } %>
+    </main>
 
 </div>
